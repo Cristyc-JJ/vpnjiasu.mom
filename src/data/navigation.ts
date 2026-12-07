@@ -92,7 +92,7 @@ export const FOOTER_COLUMNS = {
     { label: '免责声明', href: '/disclaimer/' },
     { label: '联系我们', href: '/contact/' },
     { label: '更新日志', href: '/update-log/' },
-    { label: '网站地图', href: '/sitemap-index.xml' },
+    { label: '网站地图', href: '/sitemap.xml' },
     { label: 'RSS', href: '/rss.xml' },
   ],
 };
