@@ -1,0 +1,30 @@
+---
+import ScenarioPageTemplate from '@/components/vpn/ScenarioPageTemplate.astro';
+import { getIeplAirports } from '@/data/vpn-plans';
+
+const brands = getIeplAirports();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '2026机场推荐', url: '/vpn/' },
+  { name: 'IEPL 专线机场', url: '/iepl-airports/' },
+];
+
+const faqs = [
+  {
+    question: 'IEPL 专线与普通公网中转有什么区别？',
+    answer: 'IEPL（国际以太网专线）提供二层端到端跨境传输，相比普通公网 BGP 中转更少受到晚高峰公网拥塞影响，兼顾成本与专线稳定性。',
+  },
+];
+---
+
+<ScenarioPageTemplate
+  title="2026 IEPL 专线机场推荐（企业级专线与双入口方案）"
+  description="筛选公开资料明确标注采用 IEPL 专线、IEPL 双入口或 IEPL 智能选路架构的机场品牌，对比月付门槛与协议支持。"
+  eyebrow="IEPL DEDICATED LINES"
+  searchIntent="寻找兼顾性价比与专线稳定性的 IEPL 机场推荐方案"
+  filterCriteria="品牌数据库中 routeType 明确包含 IEPL 专线描述的品牌"
+  rationale="筛选出速界、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云与神行加速，方便按协议、设备数与折后月付对比。"
+  brands={brands}
+  faqs={faqs}
+  breadcrumbs={breadcrumbs}
+/>

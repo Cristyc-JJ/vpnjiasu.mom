@@ -1,0 +1,29 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '内容更新政策', url: '/editorial-policy/' },
+];
+---
+
+<CategoryLayout
+  title="内容更新政策"
+  description="规范品牌资料核验周期、数据来源分级标注以及文章修订记录。"
+  eyebrow="EDITORIAL POLICY"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="summit-card summit-card--lg prose">
+    <h2>五类资料来源标注</h2>
+    <p>本站所有评测与数据条目均明确区分以下五种属性：</p>
+    <ul>
+      <li><strong>官方资料</strong>：直接来源于厂商官网公开文档、定价页或隐私条款。</li>
+      <li><strong>公开资料</strong>：来源于开源协议规范、第三方公开安全审计报告等。</li>
+      <li><strong>独立测试</strong>：基于可复现环境记录的实际连接与兼容性表现。</li>
+      <li><strong>编辑分析</strong>：结合公开技术规格进行的对比与适用场景研判。</li>
+      <li><strong>商业推广</strong>：明确标注合作属性的推荐入口或优惠活动信息。</li>
+    </ul>
+    <h2>不虚构原则</h2>
+    <p>暂无真实来源的数据字段统一留空或自动隐藏，严禁为填满页面而制造虚假速度、价格或服务器数量。</p>
+  </div>
+</CategoryLayout>

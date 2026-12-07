@@ -1,0 +1,65 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '站内搜索', url: '/search/' },
+];
+---
+
+<CategoryLayout
+  title="站内搜索"
+  description="基于 Pagefind 静态索引，快速检索 VPN 品牌档案、协议科普、客户端配置教程与故障排查指南。"
+  eyebrow="SITE SEARCH"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="summit-card summit-card--lg" data-pagefind-ignore>
+    <div id="pagefind-search"></div>
+    <p id="pagefind-fallback" class="search-fallback" hidden>
+      本地静态搜索索引将在执行 <code>npm run build</code> 生成 <code>dist/pagefind</code> 后自动启用。
+    </p>
+  </div>
+</CategoryLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    const fallback = document.getElementById('pagefind-fallback');
+    if (typeof window.PagefindUI !== 'function') {
+      if (fallback) fallback.hidden = false;
+      return;
+    }
+    const ui = new window.PagefindUI({
+      element: '#pagefind-search',
+      showSubResults: true,
+      showImages: false,
+      translations: {
+        placeholder: '输入关键词，例如 WireGuard、Windows、DNS...',
+        zero_results: '未找到与“[SEARCH_TERM]”相关的页面',
+      },
+    });
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (q) {
+      ui.triggerSearch(q);
+    }
+  });
+</script>
+
+<style>
+  .search-fallback {
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+
+  :global(.pagefind-ui) {
+    --pagefind-ui-primary: #10243C;
+    --pagefind-ui-text: #203246;
+    --pagefind-ui-background: #FFFFFF;
+    --pagefind-ui-border: rgba(16, 36, 60, 0.14);
+    --pagefind-ui-tag: #DCEAF3;
+    --pagefind-ui-border-radius: 14px;
+    --pagefind-ui-font: inherit;
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '隐私政策', url: '/privacy/' },
+];
+---
+
+<CategoryLayout
+  title="隐私政策"
+  description="说明云巅加速指南（vpnjiasu.mom）对访问者个人信息的极简收集与保护原则。"
+  eyebrow="PRIVACY POLICY"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="summit-card summit-card--lg prose">
+    <h2>静态站点与最小化数据原则</h2>
+    <p>
+      本站采用静态生成架构（Astro），不要求访客注册账号，也不在站内主动收集敏感个人身份信息。
+    </p>
+    <h2>站内搜索与外链说明</h2>
+    <p>
+      站内搜索基于本地静态索引（Pagefind）在浏览器端完成匹配，不向第三方广告网络发送搜索词。若您通过本站外链跳转至第三方 VPN 官网，请阅读对应服务商自身的隐私政策。
+    </p>
+  </div>
+</CategoryLayout>

@@ -1,0 +1,54 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import type { BreadcrumbItem } from '@/components/common/SeoHead.astro';
+import { SITE_CONFIG } from '@/data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  breadcrumbs: BreadcrumbItem[];
+  schemas?: Record<string, unknown>[];
+}
+
+const { title, description, eyebrow, breadcrumbs, schemas = [] } = Astro.props;
+---
+
+<BaseLayout
+  title={`${title} | ${SITE_CONFIG.brandZh}`}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <section class="section section--compact motion-section-enter">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+
+      <div class="glass-panel category-hero">
+        <span class="glass-badge glass-badge--frost" style="margin-bottom: 0.85rem;">
+          <span class="glass-badge__dot"></span>
+          {eyebrow}
+        </span>
+        <h1>{title}</h1>
+        <p class="section-desc">{description}</p>
+      </div>
+
+      <div class="category-content">
+        <slot />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .category-hero {
+    margin-bottom: 2rem;
+  }
+
+  .category-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+</style>

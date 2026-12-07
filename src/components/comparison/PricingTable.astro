@@ -1,0 +1,105 @@
+---
+import BrandMark from '@/components/vpn/BrandMark.astro';
+import { getEnrichedPlanRows } from '@/data/vpn-plans';
+
+interface Props {
+  limit?: number;
+}
+
+const { limit } = Astro.props;
+const allRows = getEnrichedPlanRows();
+const rows = typeof limit === 'number' ? allRows.slice(0, limit) : allRows;
+---
+
+<div class="glass-table-wrap reveal-on-scroll">
+  <table class="glass-table">
+    <thead>
+      <tr>
+        <th>品牌</th>
+        <th>月付</th>
+        <th>季付</th>
+        <th>半年付</th>
+        <th>年付</th>
+        <th>一次性</th>
+        <th>优惠码</th>
+        <th>官方注册入口</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <td>
+              <div class="plan-brand-cell">
+                <BrandMark
+                  src={row.brand.logo}
+                  alt={`${row.brand.name} Logo`}
+                  size={32}
+                  hasAlpha={row.brand.logoMeta.hasAlpha}
+                />
+                <div>
+                  <a href={row.brand.detailUrl} class="plan-brand-link">
+                    {row.brand.name}
+                  </a>
+                  <span class="plan-brand-en">{row.brand.englishName}</span>
+                </div>
+              </div>
+            </td>
+            <td><span class="motion-stat-num">{row.monthlyPrice ?? '以官网为准'}</span></td>
+            <td><span class="motion-stat-num">{row.quarterlyPrice ?? '—'}</span></td>
+            <td><span class="motion-stat-num">{row.semiAnnualPrice ?? '—'}</span></td>
+            <td><span class="motion-stat-num">{row.annualPrice ?? '—'}</span></td>
+            <td><span class="motion-stat-num">{row.oneTimePrice ?? '—'}</span></td>
+            <td>
+              {row.discountCode ? (
+                <code class="plan-code">{row.discountCode}</code>
+              ) : (
+                '—'
+              )}
+            </td>
+            <td>
+              <a
+                href={row.brand.affiliate.registerUrl}
+                target="_blank"
+                rel={row.brand.affiliate.rel}
+                class="glass-btn glass-btn--frost glass-btn--sm motion-btn-sheen"
+              >
+                {row.brand.name}注册
+              </a>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .plan-brand-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 145px;
+  }
+
+  .plan-brand-link {
+    display: block;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .plan-brand-en {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+  }
+
+  .plan-code {
+    padding: 0.16rem 0.45rem;
+    border-radius: 6px;
+    background: rgba(221, 235, 244, 0.72);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-primary);
+  }
+</style>

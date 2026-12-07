@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import ArticleCard from '@/components/articles/ArticleCard.astro';
+
+const posts = await getCollection('reviews');
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '品牌深度评测', url: '/reviews/' },
+];
+---
+
+<CategoryLayout
+  title="VPN 品牌深度评测"
+  description="围绕协议实现、加密套件、隐私审计报告、跨平台客户端稳定性与计费周期开展独立、可核验的评测分析。"
+  eyebrow="IN-DEPTH REVIEWS"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="grid-3">
+    {
+      posts.map((post) => (
+        <ArticleCard
+          href={`/reviews/${post.id}/`}
+          title={post.data.title}
+          description={post.data.description}
+          category={post.data.category}
+          coverImage={post.data.coverImage}
+          coverAlt={post.data.coverAlt}
+          readingTime={post.data.readingTime}
+          sourceAttribution={post.data.sourceAttribution}
+        />
+      ))
+    }
+  </div>
+</CategoryLayout>

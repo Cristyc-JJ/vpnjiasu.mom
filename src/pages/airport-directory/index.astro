@@ -1,0 +1,20 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import BrandDirectoryGrid from '@/components/vpn/BrandDirectoryGrid.astro';
+import { getAllBrands } from '@/data/vpn-brands';
+
+const allBrands = getAllBrands();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场品牌大全', url: '/airport-directory/' },
+];
+---
+
+<CategoryLayout
+  title="2026 机场品牌大全（12 家完整档案与快速直达）"
+  description="完整收录 12 家网络加速与机场品牌档案，提供每家品牌独立详情页与官方注册入口，统一由中心数据库驱动。"
+  eyebrow="AIRPORT DIRECTORY"
+  breadcrumbs={breadcrumbs}
+>
+  <BrandDirectoryGrid brands={allBrands} showRegisterButton={true} />
+</CategoryLayout>

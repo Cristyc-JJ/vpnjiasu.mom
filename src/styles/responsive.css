@@ -1,0 +1,40 @@
+/* ==========================================================================
+   SUMMIT CLOUD · Responsive Layout Rules
+   Mobile-first breakpoints & adaptive spacing
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-height: 64px;
+    --section-py: 2.75rem;
+  }
+
+  .grid-4,
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .summit-card--lg {
+    padding: 1.35rem;
+    border-radius: var(--radius-card);
+  }
+
+  .section-header {
+    margin-bottom: 1.4rem;
+  }
+
+  .hero-stage {
+    border-radius: var(--radius-card);
+  }
+}

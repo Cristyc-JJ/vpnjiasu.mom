@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '@/data/site';
+---
+
+<BaseLayout
+  title={`页面未找到 (404) | ${SITE_CONFIG.brandZh}`}
+  description="抱歉，您访问的页面不存在或已迁移。"
+>
+  <section class="section">
+    <div class="container--narrow">
+      <div class="summit-card summit-card--lg" style="text-align: center; padding-block: 3.5rem;">
+        <span class="section-eyebrow">
+          <span class="section-eyebrow__dot"></span>
+          404 NOT FOUND
+        </span>
+        <h1>云海深处暂无此页面</h1>
+        <p style="color: var(--color-text-muted); max-width: 48ch; margin: 0 auto 1.75rem;">
+          您访问的路径可能已调整或不存在。可以返回首页浏览 2026 VPN 推荐、品牌档案，或使用站内搜索。
+        </p>
+        <div style="display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap;">
+          <a href="/" class="btn btn--primary motion-btn-sheen">返回首页</a>
+          <a href="/search/" class="btn btn--frost motion-btn-sheen">站内搜索</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import ArticleCard from '@/components/articles/ArticleCard.astro';
+
+const posts = await getCollection('guides');
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '故障排查指南', url: '/guides/' },
+];
+---
+
+<CategoryLayout
+  title="VPN 故障排查与优化指南"
+  description="针对连接失败、握手超时、速度下降、DNS 解析异常与客户端配置报错提供系统化排查思路。"
+  eyebrow="TROUBLESHOOTING GUIDES"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="grid-2">
+    {
+      posts.map((post) => (
+        <ArticleCard
+          href={`/guides/${post.id}/`}
+          title={post.data.title}
+          description={post.data.description}
+          category={post.data.category}
+          coverImage={post.data.coverImage}
+          coverAlt={post.data.coverAlt}
+          readingTime={post.data.readingTime}
+          sourceAttribution={post.data.sourceAttribution}
+        />
+      ))
+    }
+  </div>
+</CategoryLayout>

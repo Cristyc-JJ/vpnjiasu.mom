@@ -1,0 +1,66 @@
+---
+interface Props {
+  size?: number;
+  lightText?: boolean;
+  showEn?: boolean;
+}
+
+const { size = 38, lightText = false, showEn = true } = Astro.props;
+---
+
+<span class:list={['brand-lockup', { 'brand-lockup--light': lightText }]}>
+  <img
+    src="/images/brand/logo.svg"
+    alt="云巅加速指南 SUMMIT VPN GUIDE Logo"
+    width={size}
+    height={size}
+    class="brand-lockup__mark"
+  />
+  <span class="brand-lockup__text">
+    <span class="brand-lockup__zh">云巅加速指南</span>
+    {showEn && <span class="brand-lockup__en">SUMMIT VPN GUIDE</span>}
+  </span>
+</span>
+
+<style>
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.72rem;
+  }
+
+  .brand-lockup__mark {
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(16, 36, 60, 0.14);
+    flex-shrink: 0;
+  }
+
+  .brand-lockup__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .brand-lockup__zh {
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    letter-spacing: -0.01em;
+  }
+
+  .brand-lockup__en {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--color-text-muted);
+    margin-top: 2px;
+  }
+
+  .brand-lockup--light .brand-lockup__zh {
+    color: #F3F7FA;
+  }
+
+  .brand-lockup--light .brand-lockup__en {
+    color: var(--color-frost);
+  }
+</style>

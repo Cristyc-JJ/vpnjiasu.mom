@@ -1,0 +1,20 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import BrandDirectoryGrid from '@/components/vpn/BrandDirectoryGrid.astro';
+import { getAllBrands } from '@/data/vpn-brands';
+
+const allBrands = getAllBrands();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '12 家品牌档案', url: '/brands/' },
+];
+---
+
+<CategoryLayout
+  title="12 家品牌档案库"
+  description="集中展示 01–12 号全部收录品牌的定位、独立档案页与官方注册入口，数据统一读取自中心化品牌数据库。"
+  eyebrow="12 BRAND ARCHIVES"
+  breadcrumbs={breadcrumbs}
+>
+  <BrandDirectoryGrid brands={allBrands} showRegisterButton={true} />
+</CategoryLayout>

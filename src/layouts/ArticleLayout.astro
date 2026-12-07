@@ -1,0 +1,201 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import type { BreadcrumbItem } from '@/components/common/SeoHead.astro';
+import { SITE_CONFIG, type SourceAttribution } from '@/data/site';
+
+interface HowToStep {
+  name: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  category: string;
+  publishedAt: Date;
+  updatedAt?: Date;
+  author?: string;
+  readingTime?: string;
+  coverImage?: string;
+  coverAlt?: string;
+  tags?: string[];
+  schemaType?: 'Article' | 'BlogPosting' | 'HowTo';
+  sourceAttribution?: SourceAttribution;
+  howToSteps?: HowToStep[];
+  breadcrumbs: BreadcrumbItem[];
+}
+
+const {
+  title,
+  description,
+  category,
+  publishedAt,
+  updatedAt,
+  author = '云巅加速编辑部',
+  readingTime = '6 分钟',
+  coverImage = '/images/articles/glacier-cover-1200.webp',
+  coverAlt = title,
+  tags = [],
+  schemaType = 'Article',
+  sourceAttribution = '编辑分析',
+  howToSteps,
+  breadcrumbs,
+} = Astro.props;
+
+const articleSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': schemaType === 'BlogPosting' ? 'BlogPosting' : 'Article',
+  headline: title,
+  description,
+  image: new URL(coverImage, SITE_CONFIG.domain).toString(),
+  datePublished: publishedAt.toISOString(),
+  dateModified: (updatedAt ?? publishedAt).toISOString(),
+  author: {
+    '@type': 'Organization',
+    name: author,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_CONFIG.brandZh,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL('/images/brand/logo.svg', SITE_CONFIG.domain).toString(),
+    },
+  },
+};
+
+const schemas: Record<string, unknown>[] = [articleSchema];
+
+if (schemaType === 'HowTo' && howToSteps && howToSteps.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: title,
+    description,
+    step: howToSteps.map((s, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: s.name,
+      text: s.text,
+    })),
+  });
+}
+
+const avifCover = coverImage.replace(/\.webp$/i, '.avif');
+const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title={`${title} | ${SITE_CONFIG.brandZh}`}
+  description={description}
+  ogImage={coverImage}
+  ogType="article"
+  publishedAt={publishedAt}
+  updatedAt={updatedAt}
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <article class="section section--compact motion-section-enter">
+    <div class="container--narrow">
+      <Breadcrumb items={breadcrumbs} />
+
+      <header class="glass-panel article-header">
+        <div class="article-header__badges">
+          <span class="glass-badge glass-badge--frost">{category}</span>
+          <span class="glass-badge glass-badge--gold">来源：{sourceAttribution}</span>
+          <span class="glass-badge">预计阅读 {readingTime}</span>
+        </div>
+
+        <h1>{title}</h1>
+        <p class="article-header__desc">{description}</p>
+
+        <div class="article-header__meta">
+          <span>作者：{author}</span>
+          <span>发布：{fmtDate(publishedAt)}</span>
+          {updatedAt && <span>更新：{fmtDate(updatedAt)}</span>}
+        </div>
+
+        <figure class="article-header__cover">
+          <picture>
+            <source srcset={avifCover} type="image/avif" />
+            <img src={coverImage} alt={coverAlt} width="1200" height="675" />
+          </picture>
+        </figure>
+      </header>
+
+      <div class="glass-card glass-card--elevated article-body prose">
+        <slot />
+
+        {tags.length > 0 && (
+          <div class="article-tags">
+            <span class="article-tags__label">相关主题：</span>
+            {tags.map((t) => <span class="glass-badge glass-badge--frost motion-tag-pop">{t}</span>)}
+          </div>
+        )}
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .article-header__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .article-header__desc {
+    color: var(--color-text-muted);
+    font-size: 1.04rem;
+    margin-bottom: 1rem;
+  }
+
+  .article-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-bottom: 1.35rem;
+  }
+
+  .article-header__cover {
+    margin: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--glass-border);
+  }
+
+  .article-header__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .article-body {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .article-tags {
+    margin-top: 2.2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(20, 44, 70, 0.08);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .article-tags__label {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+</style>

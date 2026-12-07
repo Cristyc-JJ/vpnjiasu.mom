@@ -1,0 +1,28 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '商业推广披露', url: '/disclosure/' },
+];
+---
+
+<CategoryLayout
+  title="商业推广披露"
+  description="公开透明地说明本站可能存在的联盟推广合作关系与编辑独立性准则。"
+  eyebrow="AFFILIATE DISCLOSURE"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="summit-card summit-card--lg prose">
+    <h2>推广关系透明度</h2>
+    <p>
+      为维持网站的长期独立运营与内容更新，本站部分“VPN 推荐”、“排行榜”或“品牌详情”页面在正式引入经过核实的品牌后，可能包含经过用户授权的商业推广链接（Affiliate Links）。
+    </p>
+    <h2>编辑独立性</h2>
+    <ul>
+      <li>技术教程、协议科普与故障排查指南不植入商业软广。</li>
+      <li>任何商业推广链接均会使用 <code>rel="nofollow sponsored"</code> 属性并在页面明确提示。</li>
+      <li>未取得真实合作确认前，本站绝不擅自挂载其他网站的推广链接。</li>
+    </ul>
+  </div>
+</CategoryLayout>

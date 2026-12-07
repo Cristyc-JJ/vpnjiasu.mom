@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="summit-sky" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10243C" />
+      <stop offset="100%" stop-color="#1D3E63" />
+    </linearGradient>
+    <linearGradient id="glacier-facet" x1="24" y1="10" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#76BDE3" />
+      <stop offset="100%" stop-color="#DCEAF3" />
+    </linearGradient>
+    <linearGradient id="sunrise-arc" x1="16" y1="8" x2="34" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8B96F" />
+      <stop offset="100%" stop-color="#F5D7A1" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="14" fill="url(#summit-sky)" />
+  <!-- Sunrise gold arc -->
+  <path d="M16.5 14.5C19 11.2 22.8 9.8 26.8 10.6C29.4 11.1 31.6 12.6 33 14.8" stroke="url(#sunrise-arc)" stroke-width="2.1" stroke-linecap="round" />
+  <circle cx="24" cy="10.4" r="1.9" fill="#E8B96F" />
+  <!-- Main snow peak -->
+  <path d="M9.5 34.5L22.2 14.8C23.0 13.5 24.9 13.5 25.7 14.8L38.5 34.5H9.5Z" fill="#F3F7FA" />
+  <!-- Glacier shadow facet -->
+  <path d="M24 13.9L38.5 34.5H24.2L26.8 25.5L22.5 21.8L24 13.9Z" fill="url(#glacier-facet)" opacity="0.92" />
+  <!-- Sea of clouds wave -->
+  <path d="M6 34.5C10.5 31.2 14.8 31.4 18.8 33.4C22.4 35.2 26.2 35.0 30.2 32.8C33.8 30.8 38.0 31.3 42 34.5V39C42 40.7 40.7 42 39 42H9C7.3 42 6 40.7 6 39V34.5Z" fill="#DCEAF3" opacity="0.94" />
+  <path d="M8 36.8C13.5 34.6 18.5 35.2 23.8 37.0C28.8 38.6 34.2 38.2 40 35.8" stroke="#76BDE3" stroke-width="1.4" stroke-linecap="round" opacity="0.7" />
+</svg>

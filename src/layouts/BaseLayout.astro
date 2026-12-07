@@ -1,0 +1,233 @@
+---
+import '@/styles/design-tokens.css';
+import '@/styles/summit-theme.css';
+import '@/styles/mountain-background.css';
+import '@/styles/components.css';
+import '@/styles/motion-effects.css';
+import '@/styles/responsive.css';
+
+import SeoHead, { type BreadcrumbItem } from '@/components/common/SeoHead.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { SITE_CONFIG } from '@/data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedAt?: Date;
+  updatedAt?: Date;
+  breadcrumbs?: BreadcrumbItem[];
+  schemas?: Record<string, unknown>[];
+}
+
+const {
+  title = SITE_CONFIG.defaultTitle,
+  description = SITE_CONFIG.defaultDescription,
+  canonicalPath,
+  ogImage,
+  ogType,
+  publishedAt,
+  updatedAt,
+  breadcrumbs,
+  schemas,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE_CONFIG.locale}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      ogImage={ogImage}
+      ogType={ogType}
+      publishedAt={publishedAt}
+      updatedAt={updatedAt}
+      breadcrumbs={breadcrumbs}
+      schemas={schemas}
+    />
+  </head>
+  <body>
+    <!-- Full-Site Unified Blurred Snow Mountain & Sea of Clouds Backdrop -->
+    <div class="summit-glass-canvas" aria-hidden="true">
+      <div class="summit-glass-canvas__peaks motion-parallax"></div>
+      <div class="summit-glass-canvas__ridge motion-parallax"></div>
+      <div class="summit-glass-canvas__wash"></div>
+      <div class="summit-glass-canvas__clouds motion-cloud-drift"></div>
+      <div class="summit-glass-canvas__ambient motion-ambient-light"></div>
+    </div>
+
+    <Header />
+
+    <main id="main-content" data-pagefind-body>
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      (() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isMobile = window.matchMedia('(max-width: 768px)').matches;
+
+        // 1. Scroll Reveal
+        const revealEls = document.querySelectorAll('.reveal-on-scroll');
+        if (reduced || !('IntersectionObserver' in window)) {
+          revealEls.forEach((el) => el.classList.add('is-visible'));
+        } else {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
+          );
+          revealEls.forEach((el) => io.observe(el));
+        }
+
+        // 2. Subtle Parallax & Mouse Spotlight on desktop
+        if (!reduced && !isMobile) {
+          let ticking = false;
+          const updateScroll = () => {
+            document.documentElement.style.setProperty('--scroll-y', `${window.scrollY}px`);
+            ticking = false;
+          };
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (!ticking) {
+                requestAnimationFrame(updateScroll);
+                ticking = true;
+              }
+            },
+            { passive: true }
+          );
+
+          document.querySelectorAll<HTMLElement>('.motion-spotlight').forEach((card) => {
+            card.addEventListener('pointermove', (e) => {
+              const rect = card.getBoundingClientRect();
+              card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+              card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+          });
+        }
+
+        // 3. Rock-Solid Header Dropdowns (Hover Bridge + 320ms close delay + Click + Keyboard)
+        const dropdownItems = document.querySelectorAll<HTMLElement>('.nav-item--has-dropdown');
+        const closeTimers = new WeakMap<HTMLElement, number>();
+
+        const openItem = (item: HTMLElement) => {
+          const t = closeTimers.get(item);
+          if (t) {
+            window.clearTimeout(t);
+            closeTimers.delete(item);
+          }
+          dropdownItems.forEach((other) => {
+            if (other !== item) {
+              other.classList.remove('is-open');
+              other.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+            }
+          });
+          item.classList.add('is-open');
+          item.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'true');
+        };
+
+        const closeItem = (item: HTMLElement) => {
+          item.classList.remove('is-open');
+          item.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+        };
+
+        const scheduleClose = (item: HTMLElement) => {
+          const t = closeTimers.get(item);
+          if (t) window.clearTimeout(t);
+          const id = window.setTimeout(() => closeItem(item), 320);
+          closeTimers.set(item, id);
+        };
+
+        dropdownItems.forEach((item) => {
+          const toggleBtn = item.querySelector<HTMLButtonElement>('.nav-dropdown-toggle');
+          const panel = item.querySelector<HTMLElement>('.nav-dropdown');
+
+          item.addEventListener('mouseenter', () => openItem(item));
+          item.addEventListener('mouseleave', () => scheduleClose(item));
+
+          panel?.addEventListener('mouseenter', () => openItem(item));
+          panel?.addEventListener('mouseleave', () => scheduleClose(item));
+
+          toggleBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (item.classList.contains('is-open')) {
+              closeItem(item);
+            } else {
+              openItem(item);
+            }
+          });
+
+          // Prevent clicking blank padding inside dropdown from closing it
+          panel?.addEventListener('click', (e) => {
+            const target = e.target as HTMLElement | null;
+            if (target && !target.closest('a')) {
+              e.stopPropagation();
+            }
+          });
+
+          // Keyboard focus support
+          item.addEventListener('focusin', () => openItem(item));
+          item.addEventListener('focusout', (e) => {
+            const next = (e as FocusEvent).relatedTarget as Node | null;
+            if (!next || !item.contains(next)) {
+              scheduleClose(item);
+            }
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          const target = e.target as Node | null;
+          if (!target) return;
+          dropdownItems.forEach((item) => {
+            if (!item.contains(target)) {
+              closeItem(item);
+            }
+          });
+        });
+
+        // 4. Mobile Drawer
+        const toggle = document.getElementById('mobile-menu-toggle');
+        const drawer = document.getElementById('mobile-drawer');
+        const closeBtn = document.getElementById('mobile-drawer-close');
+
+        const setDrawer = (open: boolean) => {
+          if (!drawer || !toggle) return;
+          drawer.classList.toggle('is-open', open);
+          drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          document.body.style.overflow = open ? 'hidden' : '';
+        };
+
+        toggle?.addEventListener('click', () => setDrawer(true));
+        closeBtn?.addEventListener('click', () => setDrawer(false));
+        drawer?.addEventListener('click', (e) => {
+          if (e.target === drawer) setDrawer(false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            setDrawer(false);
+            dropdownItems.forEach((item) => {
+              item.classList.remove('is-open');
+              item.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+            });
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

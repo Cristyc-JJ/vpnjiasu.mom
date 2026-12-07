@@ -1,0 +1,29 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import { SITE_CONFIG } from '@/data/site';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '关于我们', url: '/about/' },
+];
+---
+
+<CategoryLayout
+  title={`关于 ${SITE_CONFIG.brandZh}`}
+  description="了解云巅加速指南（SUMMIT VPN GUIDE）的品牌定位、内容原则与独立评测体系。"
+  eyebrow="ABOUT US"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="summit-card summit-card--lg prose">
+    <h2>品牌定位与愿景</h2>
+    <p>
+      <strong>{SITE_CONFIG.brandZh}（{SITE_CONFIG.brandEn}）</strong> 是一个专注于中文用户的 VPN 品牌档案库、套餐价格对比与网络加速技术知识门户。
+    </p>
+    <h2>三套独立内容体系</h2>
+    <ul>
+      <li><strong>教程流量体系</strong>：聚焦 VPN 原理、协议差异、加密基础与全平台客户端设置，保持技术中立。</li>
+      <li><strong>品牌评测体系</strong>：以可核验的官方资料与独立分析为基础，客观呈现品牌优缺点与兼容表现。</li>
+      <li><strong>商业转化体系</strong>：严格区分月付至一次性计费周期，并在推广页面清晰披露合作关系。</li>
+    </ul>
+  </div>
+</CategoryLayout>

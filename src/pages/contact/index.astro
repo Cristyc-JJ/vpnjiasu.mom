@@ -1,0 +1,30 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import { SITE_CONFIG } from '@/data/site';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '联系我们', url: '/contact/' },
+];
+---
+
+<CategoryLayout
+  title="联系我们"
+  description="资料勘误、品牌信息提交、内容反馈与编辑部联系方式。"
+  eyebrow="CONTACT"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="summit-card summit-card--lg prose">
+    <h2>编辑部联系通道</h2>
+    <p>
+      如果您发现文章中的技术描述、客户端配置步骤或品牌公开资料需要更新，欢迎通过以下电子邮箱与我们联系：
+    </p>
+    <p>
+      <strong>电子邮箱：</strong>
+      <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+    </p>
+    <p>
+      我们不接受任何形式的“付费修改客观评测结论”或“隐瞒隐私/安全缺陷”的商业合作请求。
+    </p>
+  </div>
+</CategoryLayout>

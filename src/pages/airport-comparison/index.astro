@@ -1,0 +1,18 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import PlanExplorer from '@/components/comparison/PlanExplorer.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场横向对比', url: '/airport-comparison/' },
+];
+---
+
+<CategoryLayout
+  title="2026 机场横向对比与套餐成本计算"
+  description="支持按周期、线路、品牌筛选与排序，支持勾选最多 4 家品牌进行并列参数、价格、流量、倍率与限制对比。"
+  eyebrow="AIRPORT COMPARISON"
+  breadcrumbs={breadcrumbs}
+>
+  <PlanExplorer />
+</CategoryLayout>

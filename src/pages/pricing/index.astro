@@ -1,0 +1,31 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import PricingTable from '@/components/comparison/PricingTable.astro';
+import PlanExplorer from '@/components/comparison/PlanExplorer.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '套餐价格对比', url: '/pricing/' },
+];
+---
+
+<CategoryLayout
+  title="12 家品牌套餐价格对比与成本计算"
+  description="严格区分月付、季付、半年付、年付与一次性计费周期，提供可复核的年付折合月价（年付÷12）与每 GB 成本排序及 4 品牌横向对比。"
+  eyebrow="PRICING COMPARISON"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="notice-box">
+    <strong>价格计算与核验声明：</strong>
+    <span>
+      年付折合月价仅按“年付实际金额 ÷ 12”计算，一次性不限时套餐不折算为月付；所有数据来源于公开资料交叉核验（2026-12-05 至 2026-12-06）。
+    </span>
+  </div>
+
+  <div>
+    <h2 style="margin-bottom: 1rem;">12 家品牌套餐总览表</h2>
+    <PricingTable />
+  </div>
+
+  <PlanExplorer />
+</CategoryLayout>

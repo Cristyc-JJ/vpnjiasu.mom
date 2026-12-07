@@ -1,0 +1,405 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumb from '@/components/common/Breadcrumb.astro';
+import BrandMark from '@/components/vpn/BrandMark.astro';
+import FaqAccordion from '@/components/common/FaqAccordion.astro';
+import { getAllBrands, getRelatedBrands, type EnrichedVpnBrand } from '@/data/vpn-brands';
+import { getBrandPlanTiers } from '@/data/vpn-plans';
+import { SITE_CONFIG } from '@/data/site';
+
+export function getStaticPaths() {
+  return getAllBrands().map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: EnrichedVpnBrand;
+}
+
+const { brand } = Astro.props;
+const planTiers = getBrandPlanTiers(brand.brandId);
+const relatedBrands = getRelatedBrands(brand);
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '品牌档案', url: '/brands/' },
+  { name: `${brand.name} (${brand.englishName})`, url: brand.detailUrl },
+];
+
+const serviceSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: `${brand.name} (${brand.englishName})`,
+  description: brand.introduction,
+  image: new URL(brand.logo, SITE_CONFIG.domain).toString(),
+  provider: {
+    '@type': 'Organization',
+    name: brand.name,
+    alternateName: brand.englishName,
+  },
+  url: new URL(brand.detailUrl, SITE_CONFIG.domain).toString(),
+};
+
+const schemas: Record<string, unknown>[] = [serviceSchema];
+
+if (brand.brandFaqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: brand.brandFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={`${brand.name}（${brand.englishName}）套餐价格、优惠码与线路评测 | ${SITE_CONFIG.brandZh}`}
+  description={brand.introduction}
+  ogImage={brand.logo}
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <section class="section section--compact motion-section-enter">
+    <div class="container--narrow">
+      <Breadcrumb items={breadcrumbs} />
+
+      <!-- 品牌实体头部玻璃面板 -->
+      <div class="glass-panel brand-hero">
+        <div class="brand-hero__top">
+          <BrandMark
+            src={brand.logo}
+            alt={`${brand.name} (${brand.englishName}) 官方品牌 Logo`}
+            size={72}
+            hasAlpha={brand.logoMeta.hasAlpha}
+          />
+          <div>
+            <div class="brand-hero__badges">
+              <span class="glass-badge glass-badge--primary">档案 #{brand.archiveNo}</span>
+              {typeof brand.editorialOrder === 'number' && (
+                <span class="glass-badge glass-badge--gold">
+                  编辑推荐 TOP {brand.editorialOrder}
+                </span>
+              )}
+              <span class="glass-badge glass-badge--frost">来源：{brand.sourceAttribution}</span>
+            </div>
+            <h1>{brand.name}（{brand.englishName}）</h1>
+            <p class="brand-hero__tagline">{brand.brandPositioning}</p>
+          </div>
+        </div>
+
+        <p class="brand-hero__overview">{brand.introduction}</p>
+
+        <div class="brand-hero__actions">
+          <a
+            href={brand.affiliate.registerUrl}
+            target="_blank"
+            rel={brand.affiliate.rel}
+            class="glass-btn glass-btn--accent glass-btn--lg motion-btn-sheen"
+          >
+            前往{brand.name}官方注册入口
+          </a>
+          {brand.reviewUrl && (
+            <a href={brand.reviewUrl} class="glass-btn glass-btn--frost motion-btn-sheen">
+              查看评测方法论
+            </a>
+          )}
+          <a href="/pricing/" class="glass-btn glass-btn--frost motion-btn-sheen">
+            全站套餐价格对比
+          </a>
+        </div>
+      </div>
+
+      <!-- 独立套餐价格表（严格拆分周期） -->
+      {planTiers.length > 0 && (
+        <div class="glass-card glass-card--elevated" style="margin-top: 1.5rem;">
+          <h2>{brand.name} 套餐价格与流量档位</h2>
+          <p class="section-desc" style="margin-bottom: 1rem;">
+            严格拆分月付、季付、半年付、年付与一次性周期；参考来源更新于 {brand.sourceDate}。
+          </p>
+          <div class="glass-table-wrap">
+            <table class="glass-table">
+              <thead>
+                <tr>
+                  <th>套餐名称</th>
+                  <th>流量配额</th>
+                  <th>月付</th>
+                  <th>季付</th>
+                  <th>半年付</th>
+                  <th>年付</th>
+                  <th>一次性</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  planTiers.map((tier) => (
+                    <tr>
+                      <td>
+                        <strong>{tier.planName}</strong>
+                        {tier.note && <span class="tier-note">{tier.note}</span>}
+                      </td>
+                      <td>{tier.traffic}</td>
+                      <td>{tier.monthlyPrice ?? '—'}</td>
+                      <td>{tier.quarterlyPrice ?? '—'}</td>
+                      <td>{tier.semiAnnualPrice ?? '—'}</td>
+                      <td>{tier.annualPrice ?? '—'}</td>
+                      <td>{tier.oneTimePrice ?? '—'}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <!-- 两站数据差异披露（仅在存在差异时展示） -->
+      {brand.sourceDiff.hasPriceDifference && brand.sourceDiff.diffSummary && (
+        <div class="notice-box notice-box--gold" style="margin-top: 1.5rem;">
+          <strong>交叉核验差异说明：</strong>
+          <span>{brand.sourceDiff.diffSummary}</span>
+        </div>
+      )}
+
+      <!-- 线路、协议、设备与优惠详情 -->
+      <div class="glass-card" style="margin-top: 1.5rem;">
+        <h2>技术架构、协议兼容与服务条款</h2>
+        <div class="spec-grid">
+          <div class="spec-box">
+            <span class="spec-box__label">线路架构与节点覆盖</span>
+            <strong>{brand.routeType}</strong>
+            <small>{brand.nodeRegions}</small>
+          </div>
+
+          <div class="spec-box">
+            <span class="spec-box__label">支持协议与客户端</span>
+            <strong>{brand.protocols.join(' / ')}</strong>
+            <small>兼容客户端：{brand.clientSupport.join('、')}</small>
+          </div>
+
+          <div class="spec-box">
+            <span class="spec-box__label">流量倍率与设备限制</span>
+            <strong>{brand.trafficMultiplier ?? '以官网节点标注为准'}</strong>
+            <small>设备限制：{brand.deviceLimit}（{brand.deviceSupport.join(' / ')}）</small>
+          </div>
+
+          <div class="spec-box">
+            <span class="spec-box__label">优惠码与退款政策</span>
+            <strong>
+              {brand.discountCode ? <code>{brand.discountCode}</code> : '暂无公开优惠码'}
+            </strong>
+            <small>{brand.discountDescription ?? brand.refundPolicy}</small>
+          </div>
+        </div>
+
+        <div class="policy-strip">
+          <span><strong>退款与试用：</strong>{brand.refundPolicy}（{brand.trialPolicy}）</span>
+          <span>
+            <strong>资料来源：</strong>
+            <a href={brand.sourceDiff.sourceAUrl} target="_blank" rel="noopener noreferrer">fanqiangjichang.cc</a>
+            {' / '}
+            <a href={brand.sourceDiff.sourceBUrl} target="_blank" rel="noopener noreferrer">gaosuvpn.org</a>
+            （核验于 {brand.lastUpdated}）
+          </span>
+        </div>
+      </div>
+
+      <!-- 品牌特色与使用限制 -->
+      <div class="grid-2" style="margin-top: 1.5rem;">
+        <div class="glass-card">
+          <h2>核心特点</h2>
+          <ul class="brand-list">
+            {brand.features.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="glass-card">
+          <h2>使用限制与避坑提示</h2>
+          <ul class="brand-list">
+            {brand.limitations.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <!-- 品牌 FAQ -->
+      {brand.brandFaqs.length > 0 && (
+        <div style="margin-top: 2rem;">
+          <h2 style="margin-bottom: 1rem;">{brand.name} 常见问题</h2>
+          <FaqAccordion items={brand.brandFaqs} />
+        </div>
+      )}
+
+      <!-- 相关品牌推荐 -->
+      {relatedBrands.length > 0 && (
+        <div style="margin-top: 2rem;">
+          <h2 style="margin-bottom: 1rem;">相关品牌对比</h2>
+          <div class="grid-3">
+            {
+              relatedBrands.map((rel) => (
+                <a href={rel.detailUrl} class="glass-card glass-card--subtle motion-glass-hover rel-card">
+                  <div class="rel-card__head">
+                    <BrandMark
+                      src={rel.logo}
+                      alt={`${rel.name} Logo`}
+                      size={36}
+                      hasAlpha={rel.logoMeta.hasAlpha}
+                    />
+                    <div>
+                      <strong>{rel.name}</strong>
+                      <span>{rel.englishName}</span>
+                    </div>
+                  </div>
+                  <p>{rel.brandPositioning}</p>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brand-hero__top {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .brand-hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .brand-hero h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 3vw, 2.3rem);
+  }
+
+  .brand-hero__tagline {
+    margin: 0.3rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.94rem;
+  }
+
+  .brand-hero__overview {
+    font-size: 1rem;
+    color: var(--color-text);
+    margin-bottom: 1.4rem;
+  }
+
+  .brand-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .tier-note {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+    margin-top: 2px;
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .spec-box {
+    padding: 1rem;
+    border-radius: 16px;
+    background: rgba(221, 235, 244, 0.45);
+    border: 1px solid rgba(130, 189, 225, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .spec-box__label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .spec-box strong {
+    font-size: 0.94rem;
+    color: var(--color-primary);
+  }
+
+  .spec-box small {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+
+  .policy-strip {
+    margin-top: 1rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid var(--glass-border-brand);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .brand-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+  }
+
+  .rel-card {
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .rel-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .rel-card__head strong {
+    display: block;
+    font-size: 0.98rem;
+    color: var(--color-primary);
+  }
+
+  .rel-card__head span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+  }
+
+  .rel-card p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 680px) {
+    .spec-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

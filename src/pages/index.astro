@@ -1,0 +1,934 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/common/BrandLogo.astro';
+import TopThreeCards from '@/components/vpn/TopThreeCards.astro';
+import BrandDirectoryGrid from '@/components/vpn/BrandDirectoryGrid.astro';
+import BrandMark from '@/components/vpn/BrandMark.astro';
+import FaqAccordion from '@/components/common/FaqAccordion.astro';
+
+import { SITE_CONFIG } from '@/data/site';
+import { getAllBrands, getTop3Brands } from '@/data/vpn-brands';
+import { ALL_PLAN_RECORDS, getEnrichedPlanRows } from '@/data/vpn-plans';
+import { CLIENT_PLATFORMS, KNOWLEDGE_TOPICS } from '@/data/categories';
+import { HOME_FAQS } from '@/data/faq';
+
+const top3Brands = getTop3Brands();
+const allBrands = getAllBrands();
+const overviewRows = getEnrichedPlanRows();
+
+const reviews = await getCollection('reviews');
+const leadReview = reviews[0];
+const guidePosts = await getCollection('guides');
+const knowledgePosts = await getCollection('knowledge');
+const clientPosts = await getCollection('clients');
+const totalGuidesCount =
+  reviews.length + guidePosts.length + knowledgePosts.length + clientPosts.length;
+
+const HERO_QUICK_LINKS = [
+  { label: '机场推荐', href: '/vpn/' },
+  { label: '梯子推荐', href: '/ranking/' },
+  { label: 'VPN推荐', href: '/vpn/' },
+  { label: '机场排行榜', href: '/ranking/' },
+  { label: '便宜机场', href: '/cheap-airports/' },
+  { label: '性价比机场', href: '/value-airports/' },
+  { label: '套餐价格对比', href: '/pricing/' },
+  { label: '品牌深度评测', href: '/reviews/' },
+];
+
+const SCENARIO_ENTRIES = [
+  { title: '便宜机场推荐', desc: '月付 ¥15–¥18 入门门槛筛选，拒绝虚高定价与套路。', href: '/cheap-airports/', badge: '低预算试错' },
+  { title: '性价比机场推荐', desc: '按 1x 倍率、不限设备与每 GB 成本综合筛选。', href: '/value-airports/', badge: '每 GB 成本' },
+  { title: '大流量机场推荐', desc: '单月 500GB–1200GB 及 600GB 不限时大额方案。', href: '/large-traffic/', badge: '高流量需求' },
+  { title: '月付机场推荐', desc: '按月灵活订阅，先测本地宽带兼容再续费。', href: '/monthly-airports/', badge: '短周期灵活' },
+  { title: '年付机场推荐', desc: '年付实际金额 ÷ 12 折合月价对照，含轻量年付包。', href: '/annual-airports/', badge: '长期折算' },
+  { title: 'IPLC 专线机场', desc: '筛选公开资料明确标注采用 IPLC 专线的品牌。', href: '/iplc-airports/', badge: 'IPLC 专线' },
+  { title: 'IEPL 专线机场', desc: '企业级 IEPL 与双入口冗余专线品牌筛选。', href: '/iepl-airports/', badge: 'IEPL 专线' },
+  { title: '4 品牌横向对比', desc: '自选最多 4 家品牌并列对比价格、流量、倍率与限制。', href: '/airport-comparison/', badge: '对比工具' },
+];
+
+const BUYING_STEPS = [
+  { step: '01', title: '先定周期：坚持月付起步试错', desc: '不同地区宽带晚高峰表现差异大，首单优先月付 ¥15–¥25 档位实测后再考虑年付。' },
+  { step: '02', title: '看清倍率：区分名义流量与 1x 实得', desc: '确认常用节点是否为 1x 倍率，避免高倍率节点快速消耗名义流量。' },
+  { step: '03', title: '核对客户端：确认支持通用开源订阅', desc: '优先选择支持 Clash Verge Rev、Mihomo、Shadowrocket 或 sing-box 订阅的服务。' },
+  { step: '04', title: '保留备用：核查退款条款与防失联入口', desc: '注意区分“无理由退款”与“不退不换”条款，注册时使用独立邮箱与独立密码。' },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: HOME_FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_CONFIG.brandZh,
+  alternateName: SITE_CONFIG.brandEn,
+  url: SITE_CONFIG.domain,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE_CONFIG.domain}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+
+<BaseLayout schemas={[websiteSchema, faqSchema]}>
+  <!-- 01. Hero 品牌首屏 -->
+  <section class="section hero-section motion-section-enter">
+    <div class="container">
+      <div class="glass-panel hero-glass">
+        <svg class="hero-glass__contour" viewBox="0 0 600 180" fill="none" aria-hidden="true">
+          <path d="M0 150L110 85L195 125L310 38L420 112L505 64L600 128" stroke="url(#contour-grad)" stroke-width="1.5" />
+          <path d="M40 165L165 110L250 142L365 70L475 132L600 96" stroke="url(#contour-grad)" stroke-width="1" opacity="0.55" />
+          <defs>
+            <linearGradient id="contour-grad" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#82BDE1" stop-opacity="0.1" />
+              <stop offset="50%" stop-color="#82BDE1" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#D9AD68" stop-opacity="0.35" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="hero-glass__top">
+          <BrandLogo size={42} />
+          <div class="hero-glass__aux-badges">
+            <span class="glass-badge glass-badge--frost">SUMMIT GLASS · 雪山云巅</span>
+            <span class="glass-badge glass-badge--gold">2026-12 交叉核验</span>
+          </div>
+        </div>
+
+        <div class="hero-glass__grid">
+          <div class="hero-glass__main">
+            <h1 class="hero-glass__title">
+              2026机场推荐与VPN推荐指南：热门梯子推荐、机场排行榜、品牌评测与套餐价格对比
+            </h1>
+            <p class="hero-glass__subtitle">
+              云巅加速指南（vpnjiasu.mom）围绕2026机场推荐、梯子推荐与VPN加速服务，整理机场品牌档案、套餐价格、线路协议、客户端教程和网络知识，帮助用户了解不同服务的特点、使用条件与选购方式。
+            </p>
+
+            <div class="hero-glass__controls">
+              <form action="/search/" method="get" class="hero-search-glass" role="search">
+                <label for="hero-search-input" class="sr-only">搜索机场品牌、协议或客户端教程</label>
+                <input
+                  id="hero-search-input"
+                  type="search"
+                  name="q"
+                  placeholder="搜索边缘节点、极连云、IPLC、WireGuard 或客户端教程..."
+                  class="hero-search-glass__input"
+                />
+                <button type="submit" class="glass-btn glass-btn--primary glass-btn--sm motion-btn-sheen">
+                  站内搜索
+                </button>
+              </form>
+
+              <div class="hero-glass__ctas">
+                <a href="/vpn/" class="glass-btn glass-btn--accent motion-btn-sheen">查看 2026 推荐</a>
+                <a href="/pricing/" class="glass-btn glass-btn--primary motion-btn-sheen">套餐价格对比</a>
+                <a href="/airport-comparison/" class="glass-btn glass-btn--frost motion-btn-sheen">4 品牌横向对比</a>
+                <a href="/clients/" class="glass-btn glass-btn--frost motion-btn-sheen">客户端教程</a>
+              </div>
+
+              <div class="hero-keyword-bar" aria-label="核心专题快捷入口">
+                <span class="hero-keyword-bar__label">快捷入口：</span>
+                {
+                  HERO_QUICK_LINKS.map((item) => (
+                    <a href={item.href} class="glass-badge glass-badge--frost motion-tag-pop">
+                      {item.label}
+                    </a>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- 真实数据库动态统计与重点推荐摘要 -->
+          <aside class="hero-summary" aria-label="真实数据库统计与推荐摘要">
+            <div class="hero-summary__head">
+              <span class="glass-badge glass-badge--gold">
+                <span class="glass-badge__dot"></span>
+                实时数据库统计
+              </span>
+              <a href="/data-sources/" class="hero-summary__source-link">资料来源 →</a>
+            </div>
+
+            <div class="hero-summary__stats">
+              <div class="summary-stat">
+                <strong class="motion-stat-num">{allBrands.length} 家</strong>
+                <span>收录品牌</span>
+              </div>
+              <div class="summary-stat">
+                <strong class="motion-stat-num">{top3Brands.length} 家</strong>
+                <span>编辑推荐</span>
+              </div>
+              <div class="summary-stat">
+                <strong class="motion-stat-num">{ALL_PLAN_RECORDS.length} 条</strong>
+                <span>套餐记录</span>
+              </div>
+              <div class="summary-stat">
+                <strong class="motion-stat-num">{allBrands.length} 个</strong>
+                <span>品牌详情页</span>
+              </div>
+              <div class="summary-stat" style="grid-column: span 2;">
+                <strong class="motion-stat-num">{totalGuidesCount} 篇</strong>
+                <span>评测、知识与客户端教程文章</span>
+              </div>
+            </div>
+
+            <div class="hero-featured-list">
+              <span class="hero-featured-list__title">本月重点推荐（编辑推荐顺序 · 含推广披露）</span>
+              <div class="hero-featured-list__items">
+                {
+                  top3Brands.map((b) => (
+                    <a href={b.detailUrl} class="hero-featured-chip motion-tag-pop">
+                      <span class="hero-featured-chip__rank">TOP {b.editorialOrder}</span>
+                      <strong>{b.name}</strong>
+                      <span class="hero-featured-chip__price">{b.monthlyPrice}</span>
+                    </a>
+                  ))
+                }
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. TOP 3 编辑推荐 -->
+  <section class="section top3-section" id="top-recommendations">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="glass-badge glass-badge--gold" style="margin-bottom: 0.65rem;">
+            EDITORIAL TOP 3 · 编辑推荐顺序
+          </span>
+          <h2>TOP 3 编辑推荐</h2>
+          <p class="section-desc">
+            TOP 1–3 为本站编辑推荐展示顺序（含商业推广合作），不代表独立测速排名；每项参数均可跳转详情页核对资料来源。
+          </p>
+        </div>
+        <a href="/ranking/" class="glass-btn glass-btn--frost motion-btn-sheen">查看机场排行榜 →</a>
+      </div>
+
+      <TopThreeCards brands={top3Brands} />
+    </div>
+  </section>
+
+  <!-- 03. 机场套餐速览（紧凑型 12 家品牌数据表） -->
+  <section class="section" id="airport-overview">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="glass-badge glass-badge--frost" style="margin-bottom: 0.65rem;">
+            PLAN OVERVIEW · {allBrands.length} 家品牌 / {ALL_PLAN_RECORDS.length} 项套餐
+          </span>
+          <h2>机场套餐速览</h2>
+          <p class="section-desc">
+            严格区分月付入门、年付总额与一次性套餐，移动端支持横向滑动对照；点击「套餐计算器」可按每 GB 成本排序。
+          </p>
+        </div>
+        <a href="/pricing/" class="glass-btn glass-btn--primary motion-btn-sheen">进入套餐计算与横向对比 →</a>
+      </div>
+
+      <div class="glass-table-wrap reveal-on-scroll">
+        <table class="glass-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>月付入门</th>
+              <th>月付流量</th>
+              <th>年付价格</th>
+              <th>年付月流量</th>
+              <th>一次性套餐</th>
+              <th>线路</th>
+              <th>品牌详情</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              overviewRows.map((row) => (
+                <tr>
+                  <td>
+                    <div class="ov-brand">
+                      <BrandMark
+                        src={row.brand.logo}
+                        alt={`${row.brand.name} Logo`}
+                        size={30}
+                        hasAlpha={row.brand.logoMeta.hasAlpha}
+                      />
+                      <div>
+                        <a href={row.brand.detailUrl} class="ov-brand__name">{row.brand.name}</a>
+                        {row.discountCode && <span class="ov-brand__code">码 {row.discountCode}</span>}
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong>{row.monthlyPrice ?? '以官网为准'}</strong></td>
+                  <td>{row.monthlyTraffic ?? '以官网为准'}</td>
+                  <td>{row.annualPrice ?? '—'}</td>
+                  <td>{row.annualMonthlyTraffic ?? '—'}</td>
+                  <td>{row.oneTimePrice ?? '—'}</td>
+                  <td>{row.brand.routeType}</td>
+                  <td>
+                    <a href={row.brand.detailUrl} class="glass-btn glass-btn--frost glass-btn--sm">
+                      详情
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. 按需求推荐（场景分类专题入口） -->
+  <section class="section" id="scenarios">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="glass-badge glass-badge--frost" style="margin-bottom: 0.65rem;">
+            BY USE CASE · 场景分类推荐
+          </span>
+          <h2>按需求选择机场</h2>
+          <p class="section-desc">
+            依据数据库真实价格、流量配额与线路架构自动筛选对应专题，不把所有品牌机械复制到所有榜单。
+          </p>
+        </div>
+        <a href="/airport-directory/" class="glass-btn glass-btn--frost motion-btn-sheen">机场品牌大全 →</a>
+      </div>
+
+      <div class="grid-4">
+        {
+          SCENARIO_ENTRIES.map((s) => (
+            <a href={s.href} class="glass-card glass-card--subtle motion-glass-hover motion-spotlight reveal-on-scroll scenario-tile">
+              <span class="glass-badge glass-badge--frost">{s.badge}</span>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+              <span class="scenario-tile__cta">进入专题 →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. 完整品牌档案 -->
+  <section class="section" id="brand-directory">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="glass-badge glass-badge--frost" style="margin-bottom: 0.65rem;">
+            BRAND ARCHIVES · 01–12
+          </span>
+          <h2>完整品牌档案</h2>
+          <p class="section-desc">
+            12 家机场品牌独立档案库，点击进入各自独立深度评测与官方推广入口。
+          </p>
+        </div>
+        <a href="/brands/" class="glass-btn glass-btn--frost motion-btn-sheen">全部品牌档案 →</a>
+      </div>
+
+      <BrandDirectoryGrid brands={allBrands} />
+    </div>
+  </section>
+
+  <!-- 06. 深度评测（杂志编辑式布局） -->
+  <section class="section" id="editorial-reviews">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="glass-badge glass-badge--frost" style="margin-bottom: 0.65rem;">
+            EDITORIAL & BUYING GUIDE
+          </span>
+          <h2>深度评测与新手四步选购指南</h2>
+          <p class="section-desc">
+            透明公开测评方法与来源核验标准，帮助新手在下单前核对计费周期、倍率与客户端兼容性。
+          </p>
+        </div>
+        <a href="/reviews/" class="glass-btn glass-btn--frost motion-btn-sheen">评测中心 →</a>
+      </div>
+
+      <div class="editorial-split">
+        {
+          leadReview && (
+            <article class="glass-card glass-card--elevated motion-glass-hover motion-spotlight reveal-on-scroll editorial-lead">
+              <div class="editorial-lead__media">
+                <picture>
+                  <source srcset="/images/articles/glacier-cover-1200.avif" type="image/avif" />
+                  <img
+                    src="/images/articles/glacier-cover-1200.webp"
+                    alt={leadReview.data.coverAlt}
+                    width="1200"
+                    height="675"
+                    loading="lazy"
+                  />
+                </picture>
+              </div>
+              <div class="editorial-lead__body">
+                <div class="editorial-lead__meta">
+                  <span class="glass-badge glass-badge--gold">主编推荐必读</span>
+                  <span class="glass-badge glass-badge--frost">{leadReview.data.category}</span>
+                </div>
+                <h3>
+                  <a href={`/reviews/${leadReview.id}/`}>{leadReview.data.title}</a>
+                </h3>
+                <p>{leadReview.data.description}</p>
+                <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                  <a href={`/reviews/${leadReview.id}/`} class="glass-btn glass-btn--primary glass-btn--sm motion-btn-sheen">
+                    阅读评测方法论 →
+                  </a>
+                  <a href="/methodology/" class="glass-btn glass-btn--frost glass-btn--sm">
+                    测评与计价规则
+                  </a>
+                </div>
+              </div>
+            </article>
+          )
+        }
+
+        <div class="glass-card reveal-on-scroll buying-guide-box">
+          <span class="glass-badge glass-badge--gold" style="margin-bottom: 0.65rem;">新手四步选购指南</span>
+          <h3 style="margin-bottom: 0.85rem;">下单前核对这四件事</h3>
+          <div class="buying-steps">
+            {
+              BUYING_STEPS.map((st) => (
+                <div class="buying-step">
+                  <span class="buying-step__num">{st.step}</span>
+                  <div>
+                    <strong>{st.title}</strong>
+                    <p>{st.desc}</p>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07. 网络知识百科与客户端教程 -->
+  <section class="section" id="portals">
+    <div class="container">
+      <div class="grid-2">
+        <div class="glass-panel motion-glass-hover reveal-on-scroll portal-box">
+          <div class="portal-box__head">
+            <div>
+              <span class="glass-badge glass-badge--frost">KNOWLEDGE BASE</span>
+              <h2>网络知识百科</h2>
+            </div>
+            <a href="/knowledge/" class="glass-btn glass-btn--frost glass-btn--sm motion-btn-sheen">查看全部 →</a>
+          </div>
+          <ul class="portal-list">
+            {
+              KNOWLEDGE_TOPICS.map((topic) => (
+                <li>
+                  <a href={topic.href} class="portal-list__item">
+                    <strong>{topic.name}</strong>
+                    <span>{topic.description}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="glass-panel motion-glass-hover reveal-on-scroll portal-box">
+          <div class="portal-box__head">
+            <div>
+              <span class="glass-badge glass-badge--frost">CLIENT GUIDES</span>
+              <h2>客户端教程</h2>
+            </div>
+            <a href="/clients/" class="glass-btn glass-btn--frost glass-btn--sm motion-btn-sheen">查看全部 →</a>
+          </div>
+          <ul class="portal-list">
+            {
+              CLIENT_PLATFORMS.map((platform) => (
+                <li>
+                  <a href={platform.href} class="portal-list__item">
+                    <strong>{platform.name} 客户端教程</strong>
+                    <span>{platform.description}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08. FAQ 与本月更新记录 -->
+  <section class="section" id="faq-and-updates">
+    <div class="container">
+      <div class="editorial-split">
+        <div>
+          <h2 style="margin-bottom: 1rem;">常见问题解答</h2>
+          <FaqAccordion items={HOME_FAQS} />
+        </div>
+
+        <aside class="glass-card glass-card--elevated reveal-on-scroll update-aside">
+          <span class="glass-badge glass-badge--gold" style="margin-bottom: 0.65rem;">TRANSPARENCY</span>
+          <h3>本月更新记录与核验说明</h3>
+          <ul class="update-mini-list">
+            <li><strong>2026-12-07</strong>：上线 V2.2 套餐成本计算器、4 品牌横向对比与 9 个场景分类专题。</li>
+            <li><strong>2026-12-07</strong>：完成 12 家品牌原始高清 Logo 与注册入口 HTTP 200 连通性实测。</li>
+            <li><strong>2026-12-06</strong>：交叉核验 fanqiangjichang.cc 与 gaosuvpn.org 套餐报价与差异记录。</li>
+          </ul>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:auto;">
+            <a href="/update-log/" class="glass-btn glass-btn--frost glass-btn--sm">完整更新日志 →</a>
+            <a href="/data-sources/" class="glass-btn glass-btn--frost glass-btn--sm">资料来源清单 →</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    padding-top: clamp(1.35rem, 2.8vw, 2.15rem);
+    padding-bottom: 1.25rem;
+  }
+
+  .top3-section {
+    padding-top: clamp(1.75rem, 3.2vw, 2.5rem);
+  }
+
+  .hero-glass {
+    position: relative;
+  }
+
+  .hero-glass__contour {
+    position: absolute;
+    right: -2%;
+    bottom: -4%;
+    width: min(65%, 560px);
+    pointer-events: none;
+    opacity: 0.65;
+  }
+
+  .hero-glass__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    margin-bottom: 1.4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-glass__aux-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .hero-glass__grid {
+    display: grid;
+    grid-template-columns: 1.42fr 1fr;
+    gap: 2rem;
+    align-items: stretch;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-glass__main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero-glass__title {
+    margin: 0 0 0.8rem;
+    font-size: clamp(1.68rem, 2.9vw, 2.38rem);
+    line-height: 1.26;
+    color: var(--color-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .hero-glass__subtitle {
+    margin: 0 0 1.25rem;
+    font-size: clamp(0.94rem, 1.15vw, 1.03rem);
+    line-height: 1.72;
+    color: var(--color-text);
+    max-width: 60ch;
+  }
+
+  .hero-glass__controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .hero-search-glass {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 580px;
+    padding: 0.42rem 0.45rem 0.42rem 1rem;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(130, 189, 225, 0.35);
+    box-shadow: 0 4px 16px rgba(20, 44, 70, 0.05);
+  }
+
+  .hero-search-glass__input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--color-primary);
+    outline: none;
+  }
+
+  .hero-glass__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .hero-keyword-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.42rem;
+  }
+
+  .hero-keyword-bar__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .hero-summary {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1.3rem;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.56);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    box-shadow: 0 12px 30px -10px rgba(20, 44, 70, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .hero-summary__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero-summary__source-link {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .hero-summary__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .summary-stat {
+    padding: 0.62rem 0.72rem;
+    border-radius: 14px;
+    background: rgba(221, 235, 244, 0.54);
+    border: 1px solid rgba(130, 189, 225, 0.24);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .summary-stat strong {
+    font-size: 1.02rem;
+    color: var(--color-primary);
+  }
+
+  .summary-stat span {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+  }
+
+  .hero-featured-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid rgba(20, 44, 70, 0.08);
+  }
+
+  .hero-featured-list__title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .hero-featured-list__items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .hero-featured-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.48rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(130, 189, 225, 0.24);
+    font-size: 0.83rem;
+  }
+
+  .hero-featured-chip__rank {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #6B4914;
+    background: rgba(245, 231, 206, 0.85);
+    padding: 0.12rem 0.45rem;
+    border-radius: 6px;
+  }
+
+  .hero-featured-chip strong {
+    color: var(--color-primary);
+    margin-right: auto;
+  }
+
+  .hero-featured-chip__price {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  /* Overview Table */
+  .ov-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 135px;
+  }
+
+  .ov-brand__name {
+    display: block;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .ov-brand__code {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+  }
+
+  /* Scenario Tiles */
+  .scenario-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.25rem;
+  }
+
+  .scenario-tile h3 {
+    margin: 0.2rem 0 0;
+    font-size: 1.05rem;
+  }
+
+  .scenario-tile p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+    flex: 1;
+  }
+
+  .scenario-tile__cta {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-top: 0.25rem;
+  }
+
+  /* Editorial & Buying Guide */
+  .editorial-split {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .editorial-lead {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .editorial-lead__media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .editorial-lead__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .editorial-lead__body {
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    flex: 1;
+  }
+
+  .editorial-lead__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .editorial-lead__body h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .editorial-lead__body p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+    flex: 1;
+  }
+
+  .buying-guide-box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .buying-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .buying-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 14px;
+    background: rgba(221, 235, 244, 0.42);
+  }
+
+  .buying-step__num {
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--color-primary);
+    background: rgba(255, 255, 255, 0.82);
+    padding: 0.22rem 0.5rem;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .buying-step strong {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--color-primary);
+    margin-bottom: 0.15rem;
+  }
+
+  .buying-step p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+  }
+
+  /* Two Portals */
+  .portal-box {
+    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .portal-box__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .portal-box__head h2 {
+    margin: 0.45rem 0 0;
+    font-size: 1.4rem;
+  }
+
+  .portal-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .portal-list__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(130, 189, 225, 0.28);
+  }
+
+  .portal-list__item:hover {
+    background: rgba(255, 255, 255, 0.90);
+  }
+
+  .portal-list__item strong {
+    font-size: 0.94rem;
+    color: var(--color-primary);
+  }
+
+  .portal-list__item span {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+  }
+
+  .update-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .update-mini-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 960px) {
+    .hero-glass__grid,
+    .editorial-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

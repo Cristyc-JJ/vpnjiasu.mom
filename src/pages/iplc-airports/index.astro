@@ -1,0 +1,30 @@
+---
+import ScenarioPageTemplate from '@/components/vpn/ScenarioPageTemplate.astro';
+import { getIplcAirports } from '@/data/vpn-plans';
+
+const brands = getIplcAirports();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '2026机场推荐', url: '/vpn/' },
+  { name: 'IPLC 专线机场', url: '/iplc-airports/' },
+];
+
+const faqs = [
+  {
+    question: '什么是 IPLC 专线机场？',
+    answer: 'IPLC（International Private Leased Circuit）指国际私用出租线路，点对点跨境传输不经过普通公网路由拥堵节点，晚高峰抖动与丢包通常更低。',
+  },
+];
+---
+
+<ScenarioPageTemplate
+  title="2026 IPLC 专线机场推荐（已核验专线资料筛选）"
+  description="仅筛选在公开品牌资料中明确标注采用 IPLC 专线或 IPLC 组合专线的机场服务，帮助对晚高峰稳定性要求更高的用户对比选型。"
+  eyebrow="IPLC DEDICATED LINES"
+  searchIntent="寻找晚高峰低抖动、稳定传输的 IPLC 专线机场"
+  filterCriteria="品牌数据库中 routeType 明确包含 IPLC 专线描述的品牌"
+  rationale="严格依据公开线路架构字段筛选出边缘节点、极连云、光年梯与榴莲云，并保留各自的流量倍率与设备限制说明。"
+  brands={brands}
+  faqs={faqs}
+  breadcrumbs={breadcrumbs}
+/>

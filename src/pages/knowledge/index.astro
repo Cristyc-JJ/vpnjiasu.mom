@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import ArticleCard from '@/components/articles/ArticleCard.astro';
+
+const posts = await getCollection('knowledge');
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '网络知识库', url: '/knowledge/' },
+];
+---
+
+<CategoryLayout
+  title="VPN 网络知识库"
+  description="纯技术导向的 VPN 协议、密码学加密、隐私保护原则、DNS 泄漏检测与路由分流知识体系，不植入商业广告。"
+  eyebrow="NETWORK KNOWLEDGE BASE"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="grid-3">
+    {
+      posts.map((post) => (
+        <ArticleCard
+          href={`/knowledge/${post.id}/`}
+          title={post.data.title}
+          description={post.data.description}
+          category={post.data.category}
+          coverImage={post.data.coverImage}
+          coverAlt={post.data.coverAlt}
+          readingTime={post.data.readingTime}
+          sourceAttribution={post.data.sourceAttribution}
+        />
+      ))
+    }
+  </div>
+</CategoryLayout>

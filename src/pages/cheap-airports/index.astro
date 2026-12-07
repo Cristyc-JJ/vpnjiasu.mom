@@ -1,0 +1,34 @@
+---
+import ScenarioPageTemplate from '@/components/vpn/ScenarioPageTemplate.astro';
+import { getCheapAirports } from '@/data/vpn-plans';
+
+const brands = getCheapAirports();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '2026机场推荐', url: '/vpn/' },
+  { name: '便宜机场推荐', url: '/cheap-airports/' },
+];
+
+const faqs = [
+  {
+    question: '便宜机场推荐为什么不建议直接买“永久套餐”或超低价年付？',
+    answer: '入门预算较低时建议优先选 ¥15–¥18/月 的短周期月付小包试错，避免因本地宽带兼容问题或商家变动产生沉没成本。',
+  },
+  {
+    question: '原价 ¥22–¥24 的机场使用 7 折优惠码后算便宜机场吗？',
+    answer: '使用公开 7 折码后月付实付约 ¥15.40–¥16.80/月，属于当前市场 ¥15–¥18 区间的高性价比入门预算带，但续费前需确认优惠码是否为首月一次性折扣。',
+  },
+];
+---
+
+<ScenarioPageTemplate
+  title="2026 便宜机场推荐（¥15–¥18/月入门方案筛选）"
+  description="按月付实付 ¥15–¥18 起步或折后 ¥17 以内门槛筛选，帮助低预算与初次试错用户避开虚高定价。"
+  eyebrow="CHEAP AIRPORTS"
+  searchIntent="寻找月付 ¥15–¥18 左右、试错成本低的便宜机场与梯子推荐方案"
+  filterCriteria="明确月付入门 <= ¥18/月，或公开优惠码折后 <= ¥17/月"
+  rationale="筛选真正支持低门槛月付试错的品牌（含快狸 ¥15、可信云 ¥15、极连云 ¥18、光年梯 ¥18 及 7 折折后 ¥15.40 起步档），不把年付折合月均价伪装成月付低价。"
+  brands={brands}
+  faqs={faqs}
+  breadcrumbs={breadcrumbs}
+/>

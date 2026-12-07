@@ -1,0 +1,163 @@
+---
+import BrandMark from '@/components/vpn/BrandMark.astro';
+import type { EnrichedVpnBrand } from '@/data/vpn-brands';
+
+interface Props {
+  brands: EnrichedVpnBrand[];
+  showRegisterButton?: boolean;
+}
+
+const { brands, showRegisterButton = false } = Astro.props;
+---
+
+<div class="directory-grid">
+  {
+    brands.map((brand) => (
+      <article class="glass-card glass-card--subtle motion-glass-hover motion-spotlight reveal-on-scroll dir-card">
+        <div class="dir-card__head">
+          <div class="dir-card__id">
+            <BrandMark
+              src={brand.logo}
+              alt={`${brand.name} Logo`}
+              size={40}
+              hasAlpha={brand.logoMeta.hasAlpha}
+            />
+            <div>
+              <h3 class="dir-card__name">{brand.name}</h3>
+              <span class="dir-card__en">{brand.englishName}</span>
+            </div>
+          </div>
+          <span class="dir-card__no">#{brand.archiveNo}</span>
+        </div>
+
+        <p class="dir-card__pos">{brand.brandPositioning}</p>
+
+        {brand.monthlyPrice && (
+          <div class="dir-card__price">
+            <span class="motion-stat-num">{brand.monthlyPrice}</span>
+            {brand.discountCode && <code>码 {brand.discountCode}</code>}
+          </div>
+        )}
+
+        <div class="dir-card__foot">
+          <a href={brand.detailUrl} class="dir-card__link">
+            品牌详情 <span aria-hidden="true">→</span>
+          </a>
+          {showRegisterButton && (
+            <a
+              href={brand.affiliate.registerUrl}
+              target="_blank"
+              rel={brand.affiliate.rel}
+              class="glass-btn glass-btn--frost glass-btn--sm motion-btn-sheen"
+            >
+              {brand.name}注册
+            </a>
+          )}
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .directory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .dir-card {
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    border-radius: 18px;
+  }
+
+  .dir-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .dir-card__id {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .dir-card__name {
+    margin: 0;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .dir-card__en {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+  }
+
+  .dir-card__no {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dir-card__pos {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    flex: 1;
+  }
+
+  .dir-card__price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .dir-card__price code {
+    padding: 0.12rem 0.42rem;
+    border-radius: 6px;
+    background: rgba(245, 231, 206, 0.78);
+    color: #6B4914;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+  }
+
+  .dir-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.45rem;
+    border-top: 1px solid rgba(20, 44, 70, 0.06);
+  }
+
+  .dir-card__link {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  @media (max-width: 1080px) {
+    .directory-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .directory-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,252 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import BrandMark from '@/components/vpn/BrandMark.astro';
+import FaqAccordion from '@/components/common/FaqAccordion.astro';
+import type { EnrichedVpnBrand } from '@/data/vpn-brands';
+import type { FaqItem } from '@/data/faq';
+import type { BreadcrumbItem } from '@/components/common/SeoHead.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  searchIntent: string;
+  filterCriteria: string;
+  rationale: string;
+  brands: EnrichedVpnBrand[];
+  faqs: FaqItem[];
+  breadcrumbs: BreadcrumbItem[];
+}
+
+const {
+  title,
+  description,
+  eyebrow,
+  searchIntent,
+  filterCriteria,
+  rationale,
+  brands,
+  faqs,
+  breadcrumbs,
+} = Astro.props;
+
+const faqSchema =
+  faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      }
+    : null;
+---
+
+<CategoryLayout
+  title={title}
+  description={description}
+  eyebrow={eyebrow}
+  breadcrumbs={breadcrumbs}
+  schemas={faqSchema ? [faqSchema] : []}
+>
+  <!-- 专题筛选条件与推荐理由 -->
+  <div class="glass-card glass-card--elevated">
+    <div class="scenario-meta-grid">
+      <div>
+        <span class="scenario-label">目标搜索意图</span>
+        <p>{searchIntent}</p>
+      </div>
+      <div>
+        <span class="scenario-label">数据库筛选条件</span>
+        <p>{filterCriteria}</p>
+      </div>
+      <div>
+        <span class="scenario-label">选型与推荐逻辑</span>
+        <p>{rationale}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 符合条件的品牌卡片 -->
+  <div>
+    <h2 style="margin-bottom: 1rem;">符合条件的品牌档案（共 {brands.length} 家）</h2>
+    <div class="grid-3">
+      {
+        brands.map((brand) => (
+          <article class="glass-card motion-glass-hover motion-spotlight scenario-brand-card">
+            <div class="scenario-brand-card__head">
+              <BrandMark
+                src={brand.logo}
+                alt={`${brand.name} Logo`}
+                size={44}
+                hasAlpha={brand.logoMeta.hasAlpha}
+              />
+              <div>
+                <h3>{brand.name}</h3>
+                <span>{brand.englishName}</span>
+              </div>
+              {typeof brand.editorialOrder === 'number' && (
+                <span class="glass-badge glass-badge--gold" style="margin-left: auto;">
+                  TOP {brand.editorialOrder}
+                </span>
+              )}
+            </div>
+
+            <p class="scenario-brand-card__pos">{brand.brandPositioning}</p>
+
+            <dl class="scenario-brand-card__specs">
+              {brand.monthlyPrice && (
+                <div>
+                  <dt>月付</dt>
+                  <dd>{brand.monthlyPrice}</dd>
+                </div>
+              )}
+              {brand.annualPrice && (
+                <div>
+                  <dt>年付</dt>
+                  <dd>{brand.annualPrice}</dd>
+                </div>
+              )}
+              <div>
+                <dt>线路</dt>
+                <dd>{brand.routeType}</dd>
+              </div>
+              {brand.discountCode && (
+                <div>
+                  <dt>优惠码</dt>
+                  <dd><code>{brand.discountCode}</code></dd>
+                </div>
+              )}
+            </dl>
+
+            <div class="scenario-brand-card__actions">
+              <a href={brand.detailUrl} class="glass-btn glass-btn--frost glass-btn--sm motion-btn-sheen">
+                品牌详情
+              </a>
+              <a
+                href={brand.affiliate.registerUrl}
+                target="_blank"
+                rel={brand.affiliate.rel}
+                class="glass-btn glass-btn--primary glass-btn--sm motion-btn-sheen"
+              >
+                {brand.name}注册
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- 相关延伸入口 -->
+  <div class="glass-card glass-card--subtle">
+    <h3 style="margin-bottom: 0.75rem;">延伸对比与教程</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+      <a href="/airport-comparison/" class="glass-btn glass-btn--frost glass-btn--sm">横向对比工具</a>
+      <a href="/pricing/" class="glass-btn glass-btn--frost glass-btn--sm">完整套餐价格表</a>
+      <a href="/clients/" class="glass-btn glass-btn--frost glass-btn--sm">全平台客户端教程</a>
+      <a href="/methodology/" class="glass-btn glass-btn--frost glass-btn--sm">查看测评方法</a>
+    </div>
+  </div>
+
+  {faqs.length > 0 && (
+    <div>
+      <h2 style="margin-bottom: 1rem;">专题常见问题</h2>
+      <FaqAccordion items={faqs} />
+    </div>
+  )}
+</CategoryLayout>
+
+<style>
+  .scenario-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .scenario-meta-grid p {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    color: var(--color-text);
+  }
+
+  .scenario-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  .scenario-brand-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .scenario-brand-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .scenario-brand-card__head h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .scenario-brand-card__head span {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+  }
+
+  .scenario-brand-card__pos {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .scenario-brand-card__specs {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border-radius: 14px;
+    background: rgba(221, 235, 244, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+    font-size: 0.83rem;
+  }
+
+  .scenario-brand-card__specs > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .scenario-brand-card__specs dt {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .scenario-brand-card__specs dd {
+    margin: 0;
+    color: var(--color-primary);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .scenario-brand-card__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: auto;
+  }
+
+  @media (max-width: 860px) {
+    .scenario-meta-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

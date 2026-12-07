@@ -1,0 +1,85 @@
+---
+import type { FaqItem } from '@/data/faq';
+
+interface Props {
+  items: FaqItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="faq-list">
+  {
+    items.map((item, index) => (
+      <details class="glass-card faq-item reveal-on-scroll" open={index === 0}>
+        <summary class="faq-item__question">
+          <span>{item.question}</span>
+          <span class="faq-item__icon" aria-hidden="true">+</span>
+        </summary>
+        <div class="faq-item__answer">
+          <p>{item.answer}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .faq-item {
+    padding: 0;
+    border-radius: 18px;
+  }
+
+  .faq-item__question {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.4rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .faq-item__question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: rgba(130, 189, 225, 0.22);
+    color: var(--color-primary);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    transition: transform var(--duration-fast) var(--ease-summit);
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(45deg);
+    background: var(--color-primary);
+    color: #FFFFFF;
+  }
+
+  .faq-item__answer {
+    padding: 0 1.4rem 1.2rem;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+  }
+
+  .faq-item__answer p {
+    margin: 0;
+  }
+</style>

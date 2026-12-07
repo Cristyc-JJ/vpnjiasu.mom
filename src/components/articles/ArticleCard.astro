@@ -1,0 +1,127 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  category: string;
+  coverImage?: string;
+  coverAlt?: string;
+  readingTime?: string;
+  sourceAttribution?: string;
+}
+
+const {
+  href,
+  title,
+  description,
+  category,
+  coverImage = '/images/articles/glacier-cover-640.webp',
+  coverAlt = title,
+  readingTime,
+  sourceAttribution,
+} = Astro.props;
+
+const webpSrc = coverImage.includes('1200')
+  ? coverImage.replace('1200', '640')
+  : coverImage;
+const avifSrc = webpSrc.replace(/\.webp$/i, '.avif');
+---
+
+<article class="glass-card motion-glass-hover motion-spotlight reveal-on-scroll article-card">
+  <a href={href} class="article-card__media" tabindex="-1" aria-hidden="true">
+    <picture>
+      <source srcset={avifSrc} type="image/avif" />
+      <img src={webpSrc} alt={coverAlt} loading="lazy" decoding="async" width="640" height="360" />
+    </picture>
+  </a>
+
+  <div class="article-card__body">
+    <div class="article-card__meta">
+      <span class="glass-badge glass-badge--frost">{category}</span>
+      {sourceAttribution && <span class="glass-badge">{sourceAttribution}</span>}
+      {readingTime && <span class="article-card__time">{readingTime}</span>}
+    </div>
+
+    <h3 class="article-card__title">
+      <a href={href}>{title}</a>
+    </h3>
+
+    <p class="article-card__desc">{description}</p>
+
+    <div class="article-card__footer">
+      <a href={href} class="article-card__link">
+        阅读全文 <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .article-card__media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-frost);
+  }
+
+  .article-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-summit);
+  }
+
+  .article-card:hover .article-card__media img {
+    transform: scale(1.04);
+  }
+
+  .article-card__body {
+    padding: 1.3rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.65rem;
+  }
+
+  .article-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .article-card__time {
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+    margin-left: auto;
+  }
+
+  .article-card__title {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.4;
+  }
+
+  .article-card__desc {
+    margin: 0;
+    font-size: 0.89rem;
+    color: var(--color-text-muted);
+    flex: 1;
+  }
+
+  .article-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+</style>

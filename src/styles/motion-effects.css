@@ -1,0 +1,202 @@
+/* ==========================================================================
+   SUMMIT GLASS EXPERIENCE · V2.0 Motion Effects (motion-effects.css)
+   10 core atmospheric & glass animations, zero snow particles, zero flicker
+   ========================================================================== */
+
+/* 1. 全站背景柔焦层 + 10. 轻微远山视差 */
+.motion-parallax {
+  transition: transform 80ms linear;
+  will-change: transform;
+}
+
+/* 2. 云雾缓慢位移 */
+@keyframes summitCloudDrift {
+  0% {
+    transform: translate3d(-2%, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -1.2%, 0) scale(1.025);
+  }
+  100% {
+    transform: translate3d(-2%, 0, 0) scale(1);
+  }
+}
+
+.motion-cloud-drift {
+  animation: summitCloudDrift 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* 雪山环境光呼吸 */
+@keyframes summitAmbientPulse {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.motion-ambient-light {
+  animation: summitAmbientPulse 18s ease-in-out infinite;
+}
+
+/* 3. 鼠标局部环境光 */
+.motion-spotlight {
+  position: relative;
+}
+
+.motion-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(130, 189, 225, 0.20),
+    rgba(217, 173, 104, 0.08) 46%,
+    transparent 72%
+  );
+  transition: opacity var(--duration-base) var(--ease-summit);
+}
+
+.motion-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* 4. 玻璃面板 Hover & 5. 卡片轻微浮起 */
+.motion-glass-hover {
+  transition:
+    transform var(--duration-base) var(--ease-summit),
+    box-shadow var(--duration-base) var(--ease-summit),
+    border-color var(--duration-base) var(--ease-summit),
+    background-color var(--duration-base) var(--ease-summit);
+}
+
+.motion-glass-hover:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: var(--shadow-glass-hover);
+  border-color: rgba(130, 189, 225, 0.72);
+}
+
+/* 6. 按钮光泽扫过 */
+.motion-btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 65%;
+  height: 140%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 620ms var(--ease-summit);
+  pointer-events: none;
+}
+
+.motion-btn-sheen:hover::after {
+  left: 145%;
+}
+
+/* 7. 页面滚动渐显 */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity var(--duration-slow) var(--ease-summit),
+    transform var(--duration-slow) var(--ease-summit);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 8. 导航展开动画（由 JS 统一管理 Hover 320ms 延迟关闭与点击 .is-open 停留，避免抖动） */
+.motion-dropdown-panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 6px, 0) scale(0.985);
+  transform-origin: top center;
+  transition:
+    opacity var(--duration-fast) var(--ease-summit),
+    transform var(--duration-fast) var(--ease-summit),
+    visibility var(--duration-fast) linear;
+}
+
+.nav-item--has-dropdown.is-open .motion-dropdown-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 9. 页面切换过渡 */
+@keyframes sectionFadeRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.motion-section-enter {
+  animation: sectionFadeRise 520ms var(--ease-summit) both;
+}
+
+/* 标签轻量反馈 */
+.motion-tag-pop {
+  transition: transform var(--duration-fast) var(--ease-summit);
+}
+
+.motion-tag-pop:hover {
+  transform: translate3d(0, -1px, 0) scale(1.03);
+}
+
+.motion-stat-num {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 移动端降低动画强度 */
+@media (max-width: 768px) {
+  .summit-glass-canvas__peaks {
+    transform: scale(1.02) !important;
+  }
+
+  .motion-spotlight::before {
+    display: none;
+  }
+
+  .motion-glass-hover:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

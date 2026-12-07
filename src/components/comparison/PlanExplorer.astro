@@ -1,0 +1,402 @@
+---
+import { ALL_PLAN_RECORDS } from '@/data/vpn-plans';
+import { getAllBrands } from '@/data/vpn-brands';
+
+const allBrands = getAllBrands();
+const brandMap = Object.fromEntries(allBrands.map((b) => [b.brandId, b]));
+
+const enrichedPlans = ALL_PLAN_RECORDS.map((plan) => {
+  const b = brandMap[plan.brandId];
+  return {
+    ...plan,
+    brandName: b?.name ?? plan.brandId,
+    brandEn: b?.englishName ?? '',
+    detailUrl: b?.detailUrl ?? `/brands/${plan.brandId}/`,
+    registerUrl: b?.affiliate.registerUrl ?? '#',
+    rel: b?.affiliate.rel ?? 'nofollow sponsored noopener noreferrer',
+    protocols: b?.protocols.join(' / ') ?? '',
+    limitations: b?.limitations[0] ?? '',
+  };
+});
+
+const brandCompareData = allBrands.map((b) => {
+  const bPlans = ALL_PLAN_RECORDS.filter((p) => p.brandId === b.brandId);
+  const minMonthly = bPlans.filter((p) => p.billingCycle === 'monthly').sort((a, z) => a.actualPrice - z.actualPrice)[0];
+  const minAnnual = bPlans.filter((p) => p.billingCycle === 'annual').sort((a, z) => a.actualPrice - z.actualPrice)[0];
+  const oneTime = bPlans.find((p) => p.billingCycle === 'onetime');
+  return {
+    brandId: b.brandId,
+    name: b.name,
+    englishName: b.englishName,
+    logo: b.logo,
+    detailUrl: b.detailUrl,
+    registerUrl: b.affiliate.registerUrl,
+    rel: b.affiliate.rel,
+    monthlyPrice: minMonthly ? `¥${minMonthly.actualPrice}` : b.monthlyPrice ?? '',
+    annualPrice: minAnnual ? `¥${minAnnual.actualPrice}（月均 ¥${minAnnual.monthlyEquivalent}）` : b.annualPrice ?? '',
+    oneTimePrice: oneTime ? `¥${oneTime.actualPrice} / ${oneTime.totalTrafficGB ?? ''}GB` : b.oneTimePrice ?? '',
+    traffic: b.traffic ?? '',
+    multiplier: b.trafficMultiplier ?? '',
+    deviceLimit: b.deviceLimit,
+    routeType: b.routeType,
+    protocols: b.protocols.join(' / '),
+    discountCode: b.discountCode ?? '',
+    limitation: b.limitations[0] ?? '',
+  };
+});
+
+const cycleLabel: Record<string, string> = {
+  monthly: '月付',
+  quarterly: '季付',
+  semiannual: '半年付',
+  annual: '年付',
+  onetime: '一次性',
+};
+---
+
+<div class="explorer-root" id="plan-explorer">
+  <!-- 一、多维度筛选与排序控件 -->
+  <div class="glass-card glass-card--elevated explorer-controls">
+    <div class="explorer-controls__header">
+      <div>
+        <h2>套餐筛选与成本计算器</h2>
+        <p class="section-desc">
+          严格区分各周期实际金额；年付折合月价 = 年付金额 ÷ 12；每 GB 成本 = 实际价格 ÷ 总可用流量（一次性套餐不折算月付）。
+        </p>
+      </div>
+      <span class="glass-badge glass-badge--frost" id="plan-count-badge">
+        共 {enrichedPlans.length} 条套餐记录
+      </span>
+    </div>
+
+    <div class="filter-bar">
+      <label class="filter-field">
+        <span>计费周期</span>
+        <select id="filter-cycle">
+          <option value="all">全部周期</option>
+          <option value="monthly">月付</option>
+          <option value="quarterly">季付</option>
+          <option value="semiannual">半年付</option>
+          <option value="annual">年付</option>
+          <option value="onetime">一次性</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>线路类型</span>
+        <select id="filter-line">
+          <option value="all">全部线路</option>
+          <option value="IPLC">IPLC 专线</option>
+          <option value="IEPL">IEPL 专线</option>
+          <option value="BGP">BGP 中转</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>筛选品牌</span>
+        <select id="filter-brand">
+          <option value="all">全部 12 家品牌</option>
+          {allBrands.map((b) => <option value={b.brandId}>{b.name} ({b.englishName})</option>)}
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>排序方式</span>
+        <select id="sort-plans">
+          <option value="default">默认数据库顺序</option>
+          <option value="price-asc">按实际价格从低到高</option>
+          <option value="monthly-eq-asc">按折合月价从低到高</option>
+          <option value="cost-gb-asc">按每 GB 成本从低到高</option>
+          <option value="traffic-desc">按月流量从高到低</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="glass-table-wrap" style="margin-top: 1.25rem;">
+      <table class="glass-table" id="plans-explorer-table">
+        <thead>
+          <tr>
+            <th>品牌 / 套餐</th>
+            <th>周期</th>
+            <th>实际价格</th>
+            <th>折合月价</th>
+            <th>流量 / 重置</th>
+            <th>每 GB 成本</th>
+            <th>线路</th>
+            <th>优惠码</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="plans-tbody">
+          {
+            enrichedPlans.map((p) => (
+              <tr
+                data-cycle={p.billingCycle}
+                data-line={p.lineType}
+                data-brand={p.brandId}
+                data-price={p.actualPrice}
+                data-monthly-eq={p.monthlyEquivalent ?? 99999}
+                data-cost-gb={p.costPerGB ?? 99999}
+                data-traffic={p.monthlyTrafficGB ?? p.totalTrafficGB ?? 0}
+              >
+                <td>
+                  <a href={p.detailUrl} style="font-weight: 700;">{p.brandName}</a>
+                  <span class="sub-cell">{p.planName}</span>
+                </td>
+                <td><span class="glass-badge glass-badge--frost">{cycleLabel[p.billingCycle]}</span></td>
+                <td><strong>¥{p.actualPrice}</strong></td>
+                <td>{p.monthlyEquivalent ? `¥${p.monthlyEquivalent}/月` : '—'}</td>
+                <td>
+                  <span>{p.monthlyTrafficGB ? `${p.monthlyTrafficGB} GB/月` : p.totalTrafficGB ? `${p.totalTrafficGB} GB 总量` : '详见官网'}</span>
+                  <span class="sub-cell">{p.trafficReset}</span>
+                </td>
+                <td>{p.costPerGB ? `¥${p.costPerGB}/GB` : '—'}</td>
+                <td>{p.lineType}</td>
+                <td>{p.discountCode ? <code>{p.discountCode}</code> : '—'}</td>
+                <td>
+                  <a href={p.registerUrl} target="_blank" rel={p.rel} class="glass-btn glass-btn--frost glass-btn--sm">
+                    {p.brandName}注册
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 二、最多选择 4 家品牌横向比较 -->
+  <div class="glass-card glass-card--elevated" style="margin-top: 1.75rem;">
+    <div class="explorer-controls__header">
+      <div>
+        <h2>多品牌横向对比（最多选择 4 家）</h2>
+        <p class="section-desc">
+          勾选最多 4 家品牌，并列对照价格、流量、倍率、设备限制、线路、协议与已知限制。
+        </p>
+      </div>
+      <span class="glass-badge glass-badge--gold" id="compare-selected-count">已选 3 家</span>
+    </div>
+
+    <div class="compare-picker" id="compare-picker">
+      {
+        brandCompareData.map((b, idx) => (
+          <label class="compare-chip">
+            <input
+              type="checkbox"
+              value={b.brandId}
+              checked={idx < 3}
+              class="compare-checkbox"
+            />
+            <span>{b.name}</span>
+          </label>
+        ))
+      }
+    </div>
+
+    <div class="glass-table-wrap" style="margin-top: 1.15rem;">
+      <table class="glass-table" id="compare-matrix-table">
+        <thead id="compare-thead"></thead>
+        <tbody id="compare-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ brandCompareData }}>
+  (() => {
+    const cycleEl = document.getElementById('filter-cycle');
+    const lineEl = document.getElementById('filter-line');
+    const brandEl = document.getElementById('filter-brand');
+    const sortEl = document.getElementById('sort-plans');
+    const tbody = document.getElementById('plans-tbody');
+    const countBadge = document.getElementById('plan-count-badge');
+
+    if (tbody && cycleEl && lineEl && brandEl && sortEl) {
+      const originalRows = Array.from(tbody.querySelectorAll('tr'));
+
+      const applyFilters = () => {
+        const cycle = cycleEl.value;
+        const line = lineEl.value;
+        const brand = brandEl.value;
+        const sort = sortEl.value;
+
+        let visible = originalRows.filter((row) => {
+          const rCycle = row.dataset.cycle || '';
+          const rLine = (row.dataset.line || '').toUpperCase();
+          const rBrand = row.dataset.brand || '';
+          if (cycle !== 'all' && rCycle !== cycle) return false;
+          if (line !== 'all' && !rLine.includes(line)) return false;
+          if (brand !== 'all' && rBrand !== brand) return false;
+          return true;
+        });
+
+        if (sort === 'price-asc') {
+          visible.sort((a, b) => Number(a.dataset.price) - Number(b.dataset.price));
+        } else if (sort === 'monthly-eq-asc') {
+          visible.sort((a, b) => Number(a.dataset.monthlyEq) - Number(b.dataset.monthlyEq));
+        } else if (sort === 'cost-gb-asc') {
+          visible.sort((a, b) => Number(a.dataset.costGb) - Number(b.dataset.costGb));
+        } else if (sort === 'traffic-desc') {
+          visible.sort((a, b) => Number(b.dataset.traffic) - Number(a.dataset.traffic));
+        }
+
+        tbody.innerHTML = '';
+        visible.forEach((r) => tbody.appendChild(r));
+        if (countBadge) countBadge.textContent = `当前匹配 ${visible.length} 条套餐`;
+      };
+
+      [cycleEl, lineEl, brandEl, sortEl].forEach((el) => el.addEventListener('change', applyFilters));
+    }
+
+    // 4-brand horizontal comparison
+    const checkboxes = Array.from(document.querySelectorAll('.compare-checkbox'));
+    const thead = document.getElementById('compare-thead');
+    const ctbody = document.getElementById('compare-tbody');
+    const selBadge = document.getElementById('compare-selected-count');
+
+    const renderCompare = () => {
+      const selectedIds = checkboxes.filter((c) => c.checked).map((c) => c.value);
+      if (selBadge) selBadge.textContent = `已选 ${selectedIds.length} / 4 家`;
+      const selected = selectedIds
+        .map((id) => brandCompareData.find((b) => b.brandId === id))
+        .filter(Boolean);
+
+      if (!thead || !ctbody) return;
+      if (selected.length === 0) {
+        thead.innerHTML = '<tr><th>对比项</th><th>请至少勾选 1 家品牌</th></tr>';
+        ctbody.innerHTML = '';
+        return;
+      }
+
+      thead.innerHTML =
+        '<tr><th>对比维度</th>' +
+        selected
+          .map(
+            (b) =>
+              `<th><a href="${b.detailUrl}">${b.name}</a><div style="font-size:0.74rem;font-weight:500;color:var(--color-text-muted)">${b.englishName}</div></th>`
+          )
+          .join('') +
+        '</tr>';
+
+      const rowsSpec = [
+        ['月付参考', (b) => b.monthlyPrice || '—'],
+        ['年付 / 折合月价', (b) => b.annualPrice || '—'],
+        ['一次性套餐', (b) => b.oneTimePrice || '—'],
+        ['流量配额', (b) => b.traffic || '—'],
+        ['流量倍率', (b) => b.multiplier || '—'],
+        ['设备限制', (b) => b.deviceLimit || '—'],
+        ['线路类型', (b) => b.routeType || '—'],
+        ['支持协议', (b) => b.protocols || '—'],
+        ['优惠码', (b) => (b.discountCode ? `<code>${b.discountCode}</code>` : '—')],
+        ['已知限制', (b) => b.limitation || '—'],
+        [
+          '官方注册入口',
+          (b) =>
+            `<a href="${b.registerUrl}" target="_blank" rel="${b.rel}" class="glass-btn glass-btn--primary glass-btn--sm">${b.name}注册</a>`,
+        ],
+      ];
+
+      ctbody.innerHTML = rowsSpec
+        .map(
+          ([label, fn]) =>
+            `<tr><th>${label}</th>${selected.map((b) => `<td>${fn(b)}</td>`).join('')}</tr>`
+        )
+        .join('');
+    };
+
+    checkboxes.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const checked = checkboxes.filter((c) => c.checked);
+        if (checked.length > 4) {
+          cb.checked = false;
+          return;
+        }
+        renderCompare();
+      });
+    });
+
+    renderCompare();
+  })();
+</script>
+
+<style>
+  .explorer-controls__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .explorer-controls__header h2 {
+    margin: 0 0 0.35rem;
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .filter-field span {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .filter-field select {
+    padding: 0.58rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border-brand);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--color-primary);
+    font-family: inherit;
+    font-size: 0.88rem;
+  }
+
+  .sub-cell {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .compare-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .compare-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--glass-border-brand);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .filter-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .filter-bar {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

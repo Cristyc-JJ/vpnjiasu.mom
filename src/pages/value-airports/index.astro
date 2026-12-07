@@ -1,0 +1,30 @@
+---
+import ScenarioPageTemplate from '@/components/vpn/ScenarioPageTemplate.astro';
+import { getValueAirports } from '@/data/vpn-plans';
+
+const brands = getValueAirports();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '2026机场推荐', url: '/vpn/' },
+  { name: '性价比机场推荐', url: '/value-airports/' },
+];
+
+const faqs = [
+  {
+    question: '性价比机场应该看单月低价还是每 GB 成本？',
+    answer: '需同时看每 GB 成本（实际价格 ÷ 总可用流量）、节点倍率（是否为 1x）以及是否限制同时在线设备数。',
+  },
+];
+---
+
+<ScenarioPageTemplate
+  title="2026 性价比机场推荐（每 GB 成本、1x 倍率与多设备对照）"
+  description="结合透明 1x 倍率、公开流量配额、不限设备数与多周期折算成本，筛选综合性价比更高的机场服务。"
+  eyebrow="BEST VALUE AIRPORTS"
+  searchIntent="在预算可控的前提下，寻找流量充足、1x 倍率、多设备不限速的性价比机场"
+  filterCriteria="具备可核实流量配额、透明倍率（优先 1x）及公开多档月付/年付报价"
+  rationale="优先纳入已公开完整流量档位与 1x 倍率说明的品牌（如边缘节点、极连云、光年梯、快狸、速界、可信云），确保每 GB 成本可独立计算复核。"
+  brands={brands}
+  faqs={faqs}
+  breadcrumbs={breadcrumbs}
+/>

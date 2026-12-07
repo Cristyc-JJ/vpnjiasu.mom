@@ -1,0 +1,32 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '测评方法', url: '/methodology/' },
+];
+---
+
+<CategoryLayout
+  title="测评方法与推荐排序说明"
+  description="公开说明云巅加速指南（vpnjiasu.mom）如何区分编辑推荐顺序与客观参数排序、如何计算每 GB 成本以及对未测速项的留白规范。"
+  eyebrow="REVIEW METHODOLOGY"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="glass-card glass-card--elevated prose">
+    <h2>一、编辑推荐顺序 vs 客观参数排序</h2>
+    <ul>
+      <li><strong>编辑推荐顺序（TOP 1–3）</strong>：边缘节点、极连云、光年梯为本站指定的首页重点推荐展示顺序，包含商业推广合作属性，<strong>不代表</strong>已经过独立实验室全时段测速证实的性能排名。</li>
+      <li><strong>客观参数排序</strong>：在 <a href="/pricing/">套餐价格对比</a> 与 <a href="/airport-comparison/">横向对比工具</a> 中，支持按实际月付价格、年付折合月价（年付金额 ÷ 12）与每 GB 成本（实际价格 ÷ 总可用流量）进行可复核计算排序。</li>
+    </ul>
+
+    <h2>二、五类资料证据分级</h2>
+    <ol>
+      <li><strong>官方资料</strong>：直接读取自品牌官网公开页面与注册入口网关响应。</li>
+      <li><strong>第三方公开资料</strong>：交叉核验自 fanqiangjichang.cc 与 gaosuvpn.org 等公开档案库。</li>
+      <li><strong>编辑整理</strong>：结合协议规范与套餐条款进行的横向对比整理。</li>
+      <li><strong>独立测试</strong>：仅在真实记录测试日期、地区、运营商、客户端、节点与样本工具时标注；当前 V2.2 阶段未开展独立实测跑分，故绝不使用“本站实测速度/评分”表述。</li>
+      <li><strong>商业推广</strong>：所有推广链接均标注 <code>rel="nofollow sponsored noopener noreferrer"</code>。</li>
+    </ol>
+  </div>
+</CategoryLayout>

@@ -1,0 +1,100 @@
+/* ==========================================================================
+   SUMMIT GLASS EXPERIENCE · Full-Site Unified Blurred Snow Mountain Backdrop
+   No separate Hero image — the alpine vista flows continuously behind all glass panels
+   ========================================================================== */
+
+.summit-glass-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-bg);
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+/* Primary snow mountain & cloud sea layer — refined soft blur preserving alpine silhouettes */
+.summit-glass-canvas__peaks {
+  position: absolute;
+  inset: -4% -3%;
+  background-image: image-set(
+    url("/images/hero/summit-hero-1920.avif") type("image/avif"),
+    url("/images/hero/summit-hero-1920.webp") type("image/webp")
+  );
+  background-size: cover;
+  background-position: center 38%;
+  opacity: 0.62;
+  filter: blur(2.5px) saturate(0.88) contrast(0.98);
+  transform: scale(1.04) translate3d(0, calc(var(--scroll-y, 0px) * -0.035), 0);
+  will-change: transform;
+}
+
+/* Distant alpine ridge secondary depth layer */
+.summit-glass-canvas__ridge {
+  position: absolute;
+  inset: -3% -2%;
+  background-image: image-set(
+    url("/images/mountains/mountain-vista-1600.avif") type("image/avif"),
+    url("/images/mountains/mountain-vista-1600.webp") type("image/webp")
+  );
+  background-size: cover;
+  background-position: center 24%;
+  opacity: 0.28;
+  filter: blur(5px) saturate(0.8) contrast(0.94);
+  mix-blend-mode: soft-light;
+  transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.018), 0);
+  will-change: transform;
+}
+
+/* Balanced glacial mist wash — keeps mountains visible while preserving text contrast */
+.summit-glass-canvas__wash {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(242, 246, 250, 0.34) 0%,
+      rgba(242, 246, 250, 0.48) 44%,
+      rgba(221, 235, 244, 0.46) 78%,
+      rgba(242, 246, 250, 0.58) 100%
+    );
+}
+
+/* Soft drifting alpine clouds */
+.summit-glass-canvas__clouds {
+  position: absolute;
+  inset: -12% -16%;
+  background:
+    radial-gradient(54% 34% at 22% 24%, rgba(255, 255, 255, 0.46), transparent 72%),
+    radial-gradient(50% 30% at 78% 52%, rgba(221, 235, 244, 0.48), transparent 74%),
+    radial-gradient(46% 28% at 45% 84%, rgba(255, 255, 255, 0.44), transparent 72%);
+  filter: blur(22px);
+  opacity: 0.78;
+}
+
+/* Cool alpine blue + subtle sunrise gold ambient depth */
+.summit-glass-canvas__ambient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(820px 480px at 12% 10%, rgba(130, 189, 225, 0.28), transparent 70%),
+    radial-gradient(660px 400px at 88% 16%, rgba(217, 173, 104, 0.16), transparent 68%),
+    radial-gradient(760px 480px at 72% 76%, rgba(20, 44, 70, 0.08), transparent 72%);
+}
+
+/* Distinct mobile cropping strategy & lighter blur for smooth mobile rendering */
+@media (max-width: 768px) {
+  .summit-glass-canvas__peaks {
+    background-image: image-set(
+      url("/images/hero/summit-hero-768.avif") type("image/avif"),
+      url("/images/hero/summit-hero-768.webp") type("image/webp")
+    );
+    background-position: center 26%;
+    opacity: 0.52;
+    filter: blur(2px) saturate(0.86) contrast(0.96);
+    transform: scale(1.02);
+  }
+
+  .summit-glass-canvas__ridge {
+    display: none;
+  }
+}

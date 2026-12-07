@@ -1,0 +1,220 @@
+---
+import BrandMark from '@/components/vpn/BrandMark.astro';
+import type { EnrichedVpnBrand } from '@/data/vpn-brands';
+
+interface Props {
+  brands: EnrichedVpnBrand[];
+}
+
+const { brands } = Astro.props;
+---
+
+<div class="top3-grid">
+  {
+    brands.map((brand) => {
+      const isLead = brand.editorialOrder === 1;
+      return (
+        <article
+          class:list={[
+            'glass-card motion-glass-hover motion-spotlight reveal-on-scroll top3-card',
+            { 'glass-card--elevated top3-card--lead': isLead },
+          ]}
+        >
+          <div class="top3-card__top">
+            <span class:list={['glass-badge', isLead ? 'glass-badge--gold' : 'glass-badge--primary']}>
+              TOP {brand.editorialOrder} · {brand.recommendationType}
+            </span>
+            <span class="top3-card__no">#{brand.archiveNo}</span>
+          </div>
+
+          <div class="top3-card__brand">
+            <BrandMark
+              src={brand.logo}
+              alt={`${brand.name} (${brand.englishName}) Logo`}
+              size={58}
+              hasAlpha={brand.logoMeta.hasAlpha}
+            />
+            <div>
+              <h3 class="top3-card__name">{brand.name}</h3>
+              <span class="top3-card__en">{brand.englishName}</span>
+            </div>
+          </div>
+
+          <p class="top3-card__desc">{brand.brandPositioning}</p>
+
+          <dl class="top3-card__facts">
+            <div class="fact-row">
+              <dt>线路架构</dt>
+              <dd>{brand.routeType}</dd>
+            </div>
+            <div class="fact-row">
+              <dt>支持协议</dt>
+              <dd>{brand.protocols.join(' / ')}</dd>
+            </div>
+            {brand.monthlyPrice && (
+              <div class="fact-row">
+                <dt>月付参考</dt>
+                <dd class="motion-stat-num">{brand.monthlyPrice}</dd>
+              </div>
+            )}
+            {brand.discountCode && (
+              <div class="fact-row">
+                <dt>优惠码</dt>
+                <dd>
+                  <code class="promo-pill">{brand.discountCode}</code>
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          <div class="top3-card__actions">
+            <a
+              href={brand.affiliate.registerUrl}
+              target="_blank"
+              rel={brand.affiliate.rel}
+              class:list={[
+                'glass-btn motion-btn-sheen top3-card__cta',
+                isLead ? 'glass-btn--accent' : 'glass-btn--primary',
+              ]}
+            >
+              前往{brand.name}注册入口
+            </a>
+            <div class="top3-card__subactions">
+              <a href={brand.detailUrl} class="glass-btn glass-btn--frost glass-btn--sm motion-btn-sheen">
+                品牌详情
+              </a>
+              {brand.reviewUrl && (
+                <a href={brand.reviewUrl} class="glass-btn glass-btn--frost glass-btn--sm motion-btn-sheen">
+                  深度评测
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      );
+    })
+  }
+</div>
+
+<style>
+  .top3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+    align-items: stretch;
+  }
+
+  .top3-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .top3-card--lead {
+    border-top: 3px solid var(--color-accent);
+  }
+
+  .top3-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .top3-card__no {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .top3-card__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .top3-card__name {
+    margin: 0;
+    font-size: 1.24rem;
+  }
+
+  .top3-card__en {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .top3-card__desc {
+    margin: 0;
+    font-size: 0.89rem;
+    color: var(--color-text);
+  }
+
+  .top3-card__facts {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 16px;
+    background: rgba(221, 235, 244, 0.45);
+    border: 1px solid rgba(130, 189, 225, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .fact-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+  .fact-row dt {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .fact-row dd {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .promo-pill {
+    display: inline-block;
+    padding: 0.14rem 0.5rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--glass-border-brand);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .top3-card__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: auto;
+  }
+
+  .top3-card__cta {
+    width: 100%;
+  }
+
+  .top3-card__subactions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  @media (max-width: 980px) {
+    .top3-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

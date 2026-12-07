@@ -1,0 +1,30 @@
+---
+import ScenarioPageTemplate from '@/components/vpn/ScenarioPageTemplate.astro';
+import { getLargeTrafficAirports } from '@/data/vpn-plans';
+
+const brands = getLargeTrafficAirports();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '2026机场推荐', url: '/vpn/' },
+  { name: '大流量机场推荐', url: '/large-traffic/' },
+];
+
+const faqs = [
+  {
+    question: '500GB–1.2TB 大流量套餐适合哪些场景？',
+    answer: '适合 4K/8K 高清流媒体观看、Docker/GitHub 大文件拉取、多设备家庭共享或云端同步等高频重度流量需求。',
+  },
+];
+---
+
+<ScenarioPageTemplate
+  title="2026 大流量机场推荐（500GB–1200GB/月及大额不限时方案）"
+  description="筛选提供单月 500GB 以上或 600GB 一次性大额流量包的机场品牌，核对倍率与设备并发限制。"
+  eyebrow="LARGE TRAFFIC AIRPORTS"
+  searchIntent="需要 500GB/月、1TB/月 或大额流量包的高频影音与开发下载用户"
+  filterCriteria="套餐数据库中存在 >= 500GB/月 或 >= 600GB 总量档位的品牌"
+  rationale="仅收录在公开资料中明确列出 500GB 至 1200GB 大流量档位的品牌（边缘节点、极连云、光年梯、速界、快狸、可信云），未公开流量配额的品牌不强行填入。"
+  brands={brands}
+  faqs={faqs}
+  breadcrumbs={breadcrumbs}
+/>

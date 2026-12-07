@@ -1,0 +1,30 @@
+---
+import ScenarioPageTemplate from '@/components/vpn/ScenarioPageTemplate.astro';
+import { getAnnualAirports } from '@/data/vpn-plans';
+
+const brands = getAnnualAirports();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '2026机场推荐', url: '/vpn/' },
+  { name: '年付机场推荐', url: '/annual-airports/' },
+];
+
+const faqs = [
+  {
+    question: '年付机场的“折合月价”是怎么计算的？',
+    answer: '本站统一按“年付实际付款金额 ÷ 12”计算折合月价，并同时标出年付档位的每月流量配额（如 ¥89–¥98/年 限时小包与 ¥172.8/年 标准档）。',
+  },
+];
+---
+
+<ScenarioPageTemplate
+  title="2026 年付机场推荐（年付实付价与折合月价对照）"
+  description="筛选已公开年付套餐金额与每月流量配额的机场品牌，清晰区分轻量年付小包（¥89–¥98/年）与标准年付档。"
+  eyebrow="ANNUAL AIRPORTS"
+  searchIntent="在月付测试满意后，寻找年付折扣更高或轻量年付备用小包的长期用户"
+  filterCriteria="数据库中有明确年付（annual）公开报价记录的品牌"
+  rationale="仅收录明确公开了年付金额的品牌（边缘节点、极连云、光年梯、速界、可信云），并严格区分年付实付总额与 ÷12 折合月价。"
+  brands={brands}
+  faqs={faqs}
+  breadcrumbs={breadcrumbs}
+/>

@@ -1,0 +1,30 @@
+---
+import ScenarioPageTemplate from '@/components/vpn/ScenarioPageTemplate.astro';
+import { getMonthlyAirports } from '@/data/vpn-plans';
+
+const brands = getMonthlyAirports();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '2026机场推荐', url: '/vpn/' },
+  { name: '月付机场推荐', url: '/monthly-airports/' },
+];
+
+const faqs = [
+  {
+    question: '为什么新手第一单强烈建议选择月付机场？',
+    answer: '不同地区的宽带运营商（电信、联通、移动）在晚高峰表现差异明显，先购 1 个月实测是最稳妥的试错方式。',
+  },
+];
+---
+
+<ScenarioPageTemplate
+  title="2026 月付机场推荐（支持按月灵活订阅，拒绝捆绑年付）"
+  description="汇总 12 家支持明确月付起步的品牌档案，按实际单月付款金额对比，避免被年付折合月均价误导。"
+  eyebrow="MONTHLY AIRPORTS"
+  searchIntent="希望按月付费、随时可换、不想一次性锁定一年的机场用户"
+  filterCriteria="数据库中有明确月付实际报价记录的品牌（全部 12 家）"
+  rationale="按实际月付标价与优惠后月付对比，不将长期年付折算均价混入月付列。"
+  brands={brands}
+  faqs={faqs}
+  breadcrumbs={breadcrumbs}
+/>

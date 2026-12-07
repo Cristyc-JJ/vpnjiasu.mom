@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+import ArticleCard from '@/components/articles/ArticleCard.astro';
+
+const posts = await getCollection('clients');
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '客户端教程', url: '/clients/' },
+];
+---
+
+<CategoryLayout
+  title="VPN 客户端使用教程"
+  description="覆盖 Windows、macOS、Android 与 iOS 四大系统平台，提供可操作的安装授权、协议配置与后台保活步骤。"
+  eyebrow="CLIENT TUTORIALS"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="grid-2">
+    {
+      posts.map((post) => (
+        <ArticleCard
+          href={`/clients/${post.id}/`}
+          title={post.data.title}
+          description={post.data.description}
+          category={post.data.category}
+          coverImage={post.data.coverImage}
+          coverAlt={post.data.coverAlt}
+          readingTime={post.data.readingTime}
+          sourceAttribution={post.data.sourceAttribution}
+        />
+      ))
+    }
+  </div>
+</CategoryLayout>

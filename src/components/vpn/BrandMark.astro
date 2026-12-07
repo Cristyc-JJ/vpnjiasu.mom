@@ -1,0 +1,51 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  size?: number;
+  hasAlpha?: boolean;
+}
+
+const { src, alt, size = 44, hasAlpha = false } = Astro.props;
+---
+
+<span
+  class:list={['brand-mark-box', { 'brand-mark-box--alpha': hasAlpha }]}
+  style={`width: ${size}px; height: ${size}px;`}
+>
+  <img
+    src={src}
+    alt={alt}
+    width={size}
+    height={size}
+    loading="lazy"
+    decoding="async"
+    class="brand-mark-box__img"
+  />
+</span>
+
+<style>
+  .brand-mark-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(20, 44, 70, 0.08);
+    overflow: hidden;
+  }
+
+  .brand-mark-box--alpha {
+    background: rgba(221, 235, 244, 0.32);
+    border-color: rgba(130, 189, 225, 0.28);
+  }
+
+  .brand-mark-box__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+</style>

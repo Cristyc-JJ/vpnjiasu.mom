@@ -1,0 +1,60 @@
+---
+import CategoryLayout from '@/layouts/CategoryLayout.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '更新日志', url: '/update-log/' },
+];
+
+const updates = [
+  {
+    date: '2026-12-07',
+    type: '架构与功能升级 (V2.2)',
+    items: [
+      '升级套餐数据库：新增年付折合月价（年付÷12）与每 GB 成本自动计算，支持 4 品牌横向对比。',
+      '新增 9 个分类与比较专题页：便宜机场、性价比机场、大流量机场、月付机场、年付机场、IPLC 机场、IEPL 机场、机场横向对比与品牌大全。',
+      '上线测评方法（/methodology/）、资料来源（/data-sources/）与更新日志（/update-log/）透明页面。',
+    ],
+  },
+  {
+    date: '2026-12-07',
+    type: '品牌资料与 Logo 植入 (V2.1)',
+    items: [
+      '完成 12 家品牌原始高清 Logo 采集与本地化（WebP 与透明 PNG）。',
+      '交叉核验 fanqiangjichang.cc 与 gaosuvpn.org 的套餐报价、优惠码与线路资料，保留边缘节点与速界的报价差异说明。',
+      '实测确认 12 条官方注册推广入口均返回 HTTP 200，保留榴莲云原始 HTTP 协议入口。',
+    ],
+  },
+  {
+    date: '2026-12-07',
+    type: '基础建站与视觉体系 (V1.0–V2.0)',
+    items: [
+      '建立 Astro + TypeScript + Content Collections + Pagefind 静态架构。',
+      '确立 SUMMIT GLASS 雪山云巅沉浸式玻璃视觉系统与 4 平台客户端教程、网络知识库与故障排查文章。',
+    ],
+  },
+];
+---
+
+<CategoryLayout
+  title="内容与资料更新日志"
+  description="真实记录本站价格核验、套餐录入、Logo 更新、专题上线与文章修订记录，绝不伪造历史更新条目。"
+  eyebrow="UPDATE LOG"
+  breadcrumbs={breadcrumbs}
+>
+  <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+    {
+      updates.map((u) => (
+        <article class="glass-card glass-card--elevated">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap;">
+            <span class="glass-badge glass-badge--gold">{u.date}</span>
+            <h2 style="margin:0;font-size:1.2rem;">{u.type}</h2>
+          </div>
+          <ul style="margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:0.4rem;">
+            {u.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</CategoryLayout>
