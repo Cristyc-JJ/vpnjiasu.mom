@@ -74,12 +74,12 @@ export const VPN_AFFILIATES: Record<string, VpnAffiliateRecord> = {
   kosing: {
     slug: 'kosing',
     brandZh: '可信云',
-    registerUrl: 'https://shadow_vps.kosingaff.com/#/register?code=UvY3PsfK',
-    inviteCode: 'UvY3PsfK',
+    registerUrl: 'https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx',
+    inviteCode: 'R2ekQaIx',
     scheme: 'https',
     gatewayStatus: 'HTTP 200 可访问（线路检测页）',
     observedTitle: '可信云 线路检测',
-    checkedAt: '2026-12-07',
+    checkedAt: '2026-12-09',
     rel: 'nofollow sponsored noopener noreferrer',
   },
   yunjiexian: {

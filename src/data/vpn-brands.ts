@@ -348,10 +348,10 @@ const RAW_BRANDS: VpnBrandRecord[] = [
     limitations: [
       '同时在线设备并发数与节点倍率需在官网套餐详情确认',
     ],
-    affiliateUrl: 'https://shadow_vps.kosingaff.com/#/register?code=UvY3PsfK',
+    affiliateUrl: 'https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx',
     sourceUrl: 'https://fanqiangjichang.cc/brands/kexinyun/',
     sourceDate: '2026-12-06',
-    lastUpdated: '2026-12-07',
+    lastUpdated: '2026-12-09',
     sourceAttribution: '商业推广',
     relatedBrandIds: ['lightyear', 'kuaili', 'edgenova'],
     brandFaqs: [
