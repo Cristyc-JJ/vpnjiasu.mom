@@ -41,12 +41,12 @@ export const VPN_AFFILIATES: Record<string, VpnAffiliateRecord> = {
   lightyear: {
     slug: 'lightyear',
     brandZh: '光年梯',
-    registerUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
+    registerUrl: 'https://gnt001.gntvipaff.cc/#/?code=5bgItxnH',
     inviteCode: '5bgItxnH',
     scheme: 'https',
     gatewayStatus: 'HTTP 200 可访问（线路检测页）',
     observedTitle: '线路检测',
-    checkedAt: '2026-12-07',
+    checkedAt: '2026-12-12',
     rel: 'nofollow sponsored noopener noreferrer',
   },
   speedworld: {

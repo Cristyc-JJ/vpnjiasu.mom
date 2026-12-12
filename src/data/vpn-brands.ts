@@ -206,11 +206,11 @@ const RAW_BRANDS: VpnBrandRecord[] = [
       '暂未提供一次性不限时流量包，且明确不提供退款服务',
       '使用 Hysteria2 协议需确保客户端升级至支持 Mihomo 或 sing-box 内核的新版本',
     ],
-    affiliateUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
+    affiliateUrl: 'https://gnt001.gntvipaff.cc/#/?code=5bgItxnH',
     reviewUrl: '/reviews/vpn-review-methodology-2026/',
     sourceUrl: 'https://fanqiangjichang.cc/brands/guangnianti/',
     sourceDate: '2026-12-06',
-    lastUpdated: '2026-12-07',
+    lastUpdated: '2026-12-12',
     sourceAttribution: '商业推广',
     relatedBrandIds: ['edgenova', 'jilianyun', 'kosing'],
     brandFaqs: [
