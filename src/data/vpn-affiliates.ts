@@ -2,6 +2,7 @@ export interface VpnAffiliateRecord {
   slug: string;
   brandZh: string;
   registerUrl: string;
+  registerUrls?: string[];
   inviteCode: string;
   scheme: 'https' | 'http';
   gatewayStatus: 'HTTP 200 可访问（线路检测页）';
@@ -19,7 +20,12 @@ export const VPN_AFFILIATES: Record<string, VpnAffiliateRecord> = {
   edgenova: {
     slug: 'edgenova',
     brandZh: '边缘节点',
-    registerUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registerUrl: 'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registerUrls: [
+      'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    ],
     inviteCode: 'WWiIvxL9',
     scheme: 'https',
     gatewayStatus: 'HTTP 200 可访问（线路检测页）',

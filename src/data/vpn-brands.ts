@@ -97,7 +97,7 @@ const RAW_BRANDS: VpnBrandRecord[] = [
       'AI 平台风控动态变化，使用 ChatGPT 时需注意避开香港节点',
       '限时年付与不限时流量包在两家参考站间存在报价差异，下单前请以官网结算页为准',
     ],
-    affiliateUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    affiliateUrl: 'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
     reviewUrl: '/reviews/vpn-review-methodology-2026/',
     sourceUrl: 'https://fanqiangjichang.cc/brands/bianyuanjiedian/',
     sourceDate: '2026-12-06',

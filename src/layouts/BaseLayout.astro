@@ -10,6 +10,7 @@ import SeoHead, { type BreadcrumbItem } from '@/components/common/SeoHead.astro'
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import { SITE_CONFIG } from '@/data/site';
+import { VPN_AFFILIATES } from '@/data/vpn-affiliates';
 
 interface Props {
   title?: string;
@@ -34,6 +35,10 @@ const {
   breadcrumbs,
   schemas,
 } = Astro.props;
+
+const randomRedirectPools = Object.values(VPN_AFFILIATES)
+  .filter((a) => a.registerUrls && a.registerUrls.length > 1)
+  .map((a) => a.registerUrls!);
 ---
 
 <!doctype html>
@@ -229,5 +234,28 @@ const {
         });
       })();
     </script>
+
+    {
+      randomRedirectPools.length > 0 && (
+        <script is:inline define:vars={{ randomRedirectPools }}>
+          (() => {
+            const pickRandomAffiliateUrl = (event) => {
+              const target = event.target;
+              if (!(target instanceof Element)) return;
+              const anchor = target.closest('a[href]');
+              if (!(anchor instanceof HTMLAnchorElement)) return;
+              const currentHref = anchor.getAttribute('href');
+              if (!currentHref) return;
+              const pool = randomRedirectPools.find((urls) => urls.includes(currentHref));
+              if (!pool) return;
+              const nextUrl = pool[Math.floor(Math.random() * pool.length)];
+              anchor.href = nextUrl;
+            };
+            document.addEventListener('click', pickRandomAffiliateUrl, true);
+            document.addEventListener('auxclick', pickRandomAffiliateUrl, true);
+          })();
+        </script>
+      )
+    }
   </body>
 </html>
